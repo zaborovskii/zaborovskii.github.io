@@ -1,0 +1,44 @@
+media:
+  input: public/uploads
+  output: /uploads
+content:
+  - name: entries
+    label: Заметки
+    type: collection
+    path: src/entries
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    operations: {rename: false}
+    fields:
+      - {name: title, label: Заголовок, type: string, required: true}
+      - name: body
+        label: Текст и изображения
+        type: rich-text
+        required: true
+        options:
+          extensions: [jpg, jpeg, png, webp]
+          rename: random
+  - name: patients
+    label: Пациентам
+    type: collection
+    path: src/patients
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    operations: {rename: false}
+    fields:
+      - {name: title, label: Заголовок, type: string, required: true}
+      - name: body
+        label: Текст и изображения
+        type: rich-text
+        required: true
+        options:
+          extensions: [jpg, jpeg, png, webp]
+          rename: random
+  - name: archive
+    label: Архив блога
+    type: collection
+    path: src/posts
+    operations: {create: false, delete: false}
+    fields:
+      - {name: title, label: Заголовок, type: string, required: true}
+      - {name: date, label: Дата, type: date, required: true}
+      - {name: cover, label: Обложка, type: string}
+      - {name: body, label: Текст Markdown, type: text}

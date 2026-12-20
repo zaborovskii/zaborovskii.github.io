@@ -1,0 +1,27 @@
+import sharp from 'sharp'
+import {readdir,readFile,writeFile,mkdir,rm} from 'node:fs/promises'
+import path from 'node:path'
+const root=path.resolve('dist'), dir=path.join(root,'uploads')
+const done=new Map()
+for(const file of await readdir(root,{recursive:true})){
+ if(!file.endsWith('/index.html')&&file!=='index.html')continue
+ const target=path.join(root,file),html=await readFile(target,'utf8')
+ let out=html
+ for(const [,src] of html.matchAll(/<img\b[^>]*?\bsrc="(\/uploads\/[^"]+)"/gi)){
+  if(!done.has(src)){
+   const input=path.resolve(root,'.'+decodeURIComponent(src).replaceAll('&amp;','&'))
+   if(!input.startsWith(dir+path.sep)||!/[.](png|jpe?g|webp)$/i.test(input))throw Error('Invalid upload '+src)
+   const image=sharp(input,{failOn:'error'})
+   const meta=await image.metadata()
+   if(meta.pages>1||meta.depth!=='uchar')throw Error('Use a static 8-bit image '+src)
+   const dest=path.join(root,'web-images',path.relative(dir,input)+'.webp')
+   await mkdir(path.dirname(dest),{recursive:true})
+   await image.rotate().webp({lossless:true}).toFile(dest)
+   done.set(src,'/'+path.relative(root,dest).split(path.sep).map(encodeURIComponent).join('/'))
+  }
+  out=out.replaceAll('src="'+src+'"','src="'+done.get(src)+'"')
+ }
+ if(out!==html)await writeFile(target,out)
+}
+await rm(dir,{recursive:true,force:true})
+console.log('WebP:',done.size)
