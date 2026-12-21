@@ -1,24 +1,30 @@
 ---
+import settings from '../settings.json'
+import sections from '../sections.json'
 import archive from '../archive.json'
 import '../style.css'
 export function getStaticPaths(){
- const fresh=Object.values(import.meta.glob(['../entries/*.md','../patients/*.md'],{eager:true})).filter(m=>!m.frontmatter.draft).map(m=>{
+ const entries=import.meta.glob('../entries/*.md',{eager:true})
+ const historic=new Set(archive.filter(x=>x.path.startsWith('/post/')).map(x=>x.slug))
+ const fresh=[...Object.values(entries).filter(m=>!historic.has(m.file.split('/').pop().slice(0,-3))),...Object.values(import.meta.glob('../patients/*.md',{eager:true}))].filter(m=>!m.frontmatter.draft).map(m=>{
  const slug=m.file.split('/').pop().slice(0,-3)
  const patient=m.file.includes('/patients/')
  return {...m.frontmatter,kind:patient?'patients':'post',date:String(m.frontmatter.date||slug).slice(0,10),path:'/read/'+(patient?'p-':'')+slug+'/',slug,Content:m.Content}
  })
- const posts=import.meta.glob('../posts/*.md',{eager:true})
+ const posts=entries
  const all=[...fresh,...archive.map(x=>{
- const m=posts['../posts/'+x.slug+'.md']
- return m ? {...x,...m.frontmatter,Content:m.Content,legacy:true} : x
+ const m=x.path.startsWith('/post/') && posts['../entries/'+x.slug+'.md']
+ if(x.slug==='admin') return {...x,title:settings.name,cover:settings.photo}
+ if(m) return {...x,title:m.frontmatter.title,Content:m.Content,legacy:true}
+ return x
  })].sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.slug.localeCompare(a.slug))
  return ['', 'post','patients','spine-surgery-book','talk','project',...all.map(x=>x.path.slice(1,-1))].map(path=>({params:{path:path||undefined},props:{path,all,item:all.find(x=>x.path==='/'+path+'/')}}))
 }
 const {path,all,item}=Astro.props
 const book='spine-surgery-book',isBook=path===book||item?.kind==='book'
-const titles={'':'Никита Сергеевич Заборовский',post:'Заметки',patients:'Пациентам',talk:'Выступления',project:'Материалы',[book]:'Open Spine Book'}
+const titles={'':settings.name,post:'Заметки',patients:'Пациентам',talk:'Выступления',project:'Материалы',[book]:'Open Spine Book'}
 const title=item?.title||titles[path]
-const pick=s=>s.split(' ').map(id=>archive.find(x=>x.slug===id))
+const pick=s=>s.split(' ').map(id=>all.find(x=>x.slug===id))
 const groups=isBook?{
 'Главы':all.filter(x=>x.kind==='book'),
 'Деформации':pick('srs-schwab-classification aebi-classification'),
@@ -36,23 +42,27 @@ const Content=item?.Content
 ---
 <!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} · НЗ</title></head>
 <body class:list={{book:isBook}}>
-<header><a class="brand" href="/">НЗ<span> / </span>Заборовский</a><nav>{[['authors/admin','Обо мне'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
+<header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','Обо мне'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
 <main>
 {item?<article>
 <a class="back" href={item.kind?'/'+(isBook?book:item.kind)+'/':path.startsWith('authors')?'/':'/'+path.split('/')[0]+'/'}>← {item.kind?titles[isBook?book:item.kind]:titles[path.split('/')[0]]||'Главная'}</a>
 <h1>{title}</h1>
 {item.date!=='0001-01-01'&&<small>{item.date} {item.Content&&!item.legacy?'':' · Архив'}</small>}
 {item.cover&&<img class="cover" src={item.cover} alt=""/>}
-{Content?<Content/>:<><div set:html={item.body}/><a class="back" href={'https://github.com/zaborovskii/zaborovskii.github.io/blob/master'+item.path+'index.html'}>Исходный HTML на GitHub →</a></>}
+{path==='authors/admin'?<>
+<p style="white-space:pre-line">{sections.bio}</p>
+{[['Образование и опыт',sections.experience],['Научные интересы',sections.science],['Приём',sections.contacts],['Контакты',settings.contacts]].map(([label,value])=>value&&<><h2>{label}</h2><p style="white-space:pre-line">{value}</p></>)}
+{settings.profiles&&<><h2>Научные профили</h2>{settings.profiles.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('https://')).map(url=><p><a href={url}>{url}</a></p>)}</>}
+</>:Content?<Content/>:<><div set:html={item.body}/><a class="back" href={'https://github.com/zaborovskii/zaborovskii.github.io/blob/master'+item.path+'index.html'}>Исходный HTML на GitHub →</a></>}
 </article>:<>
 <section class:list={{profile:!path}}>
-<div><small>{isBook?'Хирургия позвоночника  /  Для коллег':!path?'Хирургия позвоночника':'Никита Сергеевич Заборовский'}</small>
+<div><small>{isBook?'Хирургия позвоночника  /  Для коллег':!path?sections.home:settings.name}</small>
 <h1>{title}</h1>
-{!path&&<><p>Нейрохирург, травматолог-ортопед</p><a class="btn" href="/patients/">Пациентам →</a> <a class="bio" href="/authors/admin/">О враче</a></>}
+{!path&&<><p>{settings.specialty}</p><a class="btn" href="/patients/">Пациентам →</a> <a class="bio" href="/authors/admin/">Обо мне</a></>}
 {isBook&&<p>Практическое руководство по хирургии позвоночника. Первая подборка из архива блога.</p>}
 {path==='patients'&&<p>Ответы на вопросы об обследованиях, операциях и подготовке к консультации.</p>}
 </div>
-{!path&&<img class="portrait" src={archive[0].cover} alt="Никита Сергеевич Заборовский"/>}
+{!path&&settings.photo&&<img class="portrait" src={settings.photo} alt={settings.name}/>}
 {isBook&&<svg viewBox="0 0 220 450" aria-hidden="true">{Array.from({length:24},(_,i)=><g transform={'translate('+(105+28*Math.sin(i*.33))+','+(10+i*15+i*i*.15)+') rotate('+(-24*Math.cos(i*.33))+') scale('+(.65+i*.023)+')'} fill={i>18?'#f8ae79':'#d0e7dc'} stroke="#163f43"><path d="M-30 -8 Q-12 -5 0 -9 L4 7 Q-13 12 -30 8Z M1 -4 Q12 2 18 -9 L26 -7 Q22 -1 47 10 Q51 18 20 8 L13 12 L8 6 L2 5Z"/></g>)}</svg>}
 </section>
 {!path?<div class="guide"><h2>Частые вопросы</h2>{[['mri','Что покажет МРТ?'],['5-questions-to-answer-before-surgery','Что спросить до операции?'],['scoliosis-faq','Что важно знать о сколиозе?']].map(([id,t])=><a href={'/post/'+id+'/'}>{t}<span>→</span></a>)}</div>:<input type="search" placeholder="Поиск по названию или разделу" aria-label="Поиск по названию или разделу"/>}
@@ -60,7 +70,7 @@ const Content=item?.Content
 <p id="empty" hidden>Нет совпадений. Попробуйте другое слово.</p>
 {!path&&<a class="btn" href="/post/">Все записи →</a>}
 </>}
-</main><footer><a href="/">Никита Сергеевич Заборовский</a> · <a href="/project/">Материалы</a> · <a href="/spine-surgery-book/">Open Spine Book</a></footer>
+</main><footer><a href="/">{settings.name}</a> · <a href="/project/">Материалы</a> · <a href="/spine-surgery-book/">Open Spine Book</a></footer>
 <script is:inline>
 document.querySelector('input[type=search]')?.addEventListener('input',e=>{
  let count=0

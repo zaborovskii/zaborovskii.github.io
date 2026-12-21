@@ -1,4 +1,6 @@
 media:
+  name: images
+  label: Медиатека
   input: public/uploads
   output: /uploads
 content:
@@ -7,7 +9,7 @@ content:
     type: collection
     path: src/entries
     filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
-    operations: {rename: false}
+    operations: {rename: false, delete: false}
     fields:
       - {name: title, label: Заголовок, type: string, required: true}
       - name: body
@@ -32,13 +34,23 @@ content:
         options:
           extensions: [jpg, jpeg, png, webp]
           rename: random
-  - name: archive
-    label: Архив блога
-    type: collection
-    path: src/posts
-    operations: {create: false, delete: false}
+  - name: sections
+    type: file
+    label: Страницы
+    path: src/sections.json
     fields:
-      - {name: title, label: Заголовок, type: string, required: true}
-      - {name: date, label: Дата, type: date, required: true}
-      - {name: cover, label: Обложка, type: string}
-      - {name: body, label: Текст Markdown, type: text}
+      - {name: home, label: Главная — текст над именем, type: string}
+      - {name: bio, label: Обо мне, type: text}
+      - {name: experience, label: Образование и опыт, type: text}
+      - {name: science, label: Научные интересы, type: text}
+      - {name: contacts, label: Условия приёма, type: text}
+  - name: settings
+    type: file
+    label: Настройки
+    path: src/settings.json
+    fields:
+      - {name: name, label: Полное имя, type: string, required: true}
+      - {name: specialty, label: Специализация, type: string}
+      - {name: photo, label: Фотография, type: image}
+      - {name: contacts, label: Контактные данные, type: text}
+      - {name: profiles, label: Научные профили (по одной ссылке https на строку), type: text}
