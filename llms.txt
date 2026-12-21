@@ -1,0 +1,30 @@
+# Никита Сергеевич Заборовский
+
+> Травматолог-ортопед, нейрохирург. Хирургия позвоночника, заметки для коллег и материалы для пациентов.
+
+## Разделы
+
+- [Никита Сергеевич Заборовский](https://zaborovskii.github.io/authors/admin/)
+- [Заметки](https://zaborovskii.github.io/post/)
+- [Пациентам](https://zaborovskii.github.io/patients/)
+- [Open Spine Book](https://zaborovskii.github.io/book/)
+- [Выступления](https://zaborovskii.github.io/talk/)
+- [Материалы](https://zaborovskii.github.io/project/)
+
+## Последние заметки
+
+- [Как я за неделю собрал систему рентгенометрии позвоночника, не будучи программистом](https://zaborovskii.github.io/read/2026-12-21-101115/)
+- [Классификация эндоскопических операций на позвоночнике](https://zaborovskii.github.io/post/spinal-endoscopy-classification/)
+- [3D-печатные PEEK-имплантаты](https://zaborovskii.github.io/post/peek_series/)
+- [Преимущества и недостатки индивидуальных имплантов в хирургии позвоночника](https://zaborovskii.github.io/post/psi_advantages_n_disadvantages/)
+- [На гребне науки: участие в Global Spine Congress 2024](https://zaborovskii.github.io/post/gsc2024/)
+- [Классификация спондилодеза по JW Brantigan and AD Steffee](https://zaborovskii.github.io/post/brantigan-steffee/)
+- [Преимущества малоинвазивных методов в хирургии позвоночника](https://zaborovskii.github.io/post/miss_benefits/)
+- [Russian Spine Forms](https://zaborovskii.github.io/post/russian-spine-forms/)
+- [Классификация Tan](https://zaborovskii.github.io/post/tan/)
+- [Шкала оценки нестабильности при опухолях позвоночника SINS](https://zaborovskii.github.io/post/sins-scale/)
+
+## Обновления
+
+- [Лента RSS](https://zaborovskii.github.io/index.xml)
+- [Карта сайта](https://zaborovskii.github.io/sitemap.xml)
