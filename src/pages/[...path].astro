@@ -44,7 +44,11 @@ const groups=isBook?{
 const Content=item?.Content
 const site='https://zaborovskii.github.io'
 const canonical=site+Astro.url.pathname
-const author={ '@type':'Person',name:settings.name,url:site+'/authors/admin/',jobTitle:settings.specialty }
+const author={ '@type':'Person','@id':site+'/authors/admin/#person',
+ alternateName:['Nikita Zaborovskii','Nikita Zaborovsky','Nikita Zaborovskiy'],
+ sameAs:(settings.profiles||'').split('\n').map(l=>l.trim()).filter(l=>/^https:\/\/(orcid.org|scholar.google.ru)\//.test(l)),
+ affiliation:[{'@type':'Organization',name:'НМИЦ травматологии и ортопедии имени Р. Р. Вредена',url:'https://rniito.ru/'},{'@type':'CollegeOrUniversity',name:'Санкт-Петербургский государственный университет',url:'https://spbu.ru/'}],
+ name:settings.name,url:site+'/authors/admin/',jobTitle:settings.specialty }
 const isArticle=Boolean(item?.Content)
 const labels={
  '':settings.specialty+'. Хирургия позвоночника, заметки для коллег и материалы для пациентов.',
@@ -62,10 +66,14 @@ function ContentRaw(slug,kind){
 }
 const clean=String(labels[path]||raw||title).replace(/^---[\s\S]*?\n---\s*/,'').replace(/<[^>]*>|!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*_]/g,'').replace(/\s+/g,' ').trim()||title
 const description=clean.length>165?clean.slice(0,162).replace(/\s+\S*$/,'')+'…':clean
-const fullTitle=path&&path!=='authors/admin'?title+' — '+settings.name:title+' — хирургия позвоночника'
+const fullTitle=path==='authors/admin'?settings.name+' — о враче':path&&path!=='authors/admin'?title+' — '+settings.name:title+' — хирургия позвоночника'
 const image=item?.cover||(!path?settings.photo:null)
 const preview=image&&!image.startsWith('/uploads/')?new URL(image,site).href:undefined
-const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='authors/admin'?'ProfilePage':path?'CollectionPage':'WebSite',url:canonical,name:title,description,inLanguage:'ru',image:preview,...(isArticle?{headline:title,author,datePublished:item.date,mainEntityOfPage:canonical}:path==='authors/admin'?{mainEntity:author}:{})}
+const parent=item?.kind==='patients'?'patients':item?.kind==='post'?'post':path.split('/')[0]
+const trail=[['Главная','/'],...(item&&titles[parent]?[[titles[parent],'/'+parent+'/']]:[]),[title,Astro.url.pathname]]
+const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:trail.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:site+url}))}
+const patientPage=parent==='patients'||'5-questions-to-answer-before-surgery russian-spine-forms scoliosis-faq ct mri x-ray pet biopsy spinal-fusion vertebroplasty types-of-decompression-surgery rfd'.split(' ').includes(item?.slug)
+const data={'@context':'https://schema.org','@type':isArticle?(patientPage?'MedicalWebPage':item.kind==='post'?'BlogPosting':'Article'):path==='authors/admin'?'ProfilePage':path?'CollectionPage':'WebSite',url:canonical,name:title,description,inLanguage:'ru',image:preview,...(isArticle?{headline:title,author,datePublished:item.date,...(patientPage?{}:{mainEntityOfPage:canonical})}:path==='authors/admin'?{mainEntity:author}:{})}
 
 ---
 <!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{fullTitle}</title>
@@ -78,18 +86,21 @@ const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='
 {preview&&<meta property="og:image" content={preview}/>}
 {isArticle&&<meta name="author" content={settings.name}/>}
 <script type="application/ld+json" is:inline set:html={JSON.stringify(data).replaceAll('<','\\u003c')}/>
+<link rel="alternate" type="application/rss+xml" href="/index.xml" title="Заметки"/>
+<meta property="og:locale" content="ru_RU"/>
+{path&&<script type="application/ld+json" is:inline set:html={JSON.stringify(crumbs).replaceAll('<','\u003c')}/>}
 </head>
 <body class:list={{book:isBook}}>
 <main>{!path?(<div class="personal"><nav><a href="/authors/admin/">О враче</a><a href="/post/">Заметки</a><a href="/patients/">Пациентам</a><a href="/book/">Open Spine Book</a></nav>
 <div class="intro">{settings.photo&&<img src={settings.photo} alt=""/>}<div><small>{sections.home}</small><h1>{settings.name.split(' ').slice(0,-1).join(' ')}<br/>{settings.name.split(' ').at(-1)}</h1><div class="specialty">{settings.specialty}</div></div></div>
 <div class="columns"><div><h2>Последние заметки</h2>{groups['Последние записи'].slice(0,3).map(x=><a class="story" href={x.path}>{x.title}</a>)}<a class="more" href="/post/">Все заметки →</a></div>
 <div class="patient"><h2>Пациентам</h2><a href="/post/5-questions-to-answer-before-surgery/">Что спросить у хирурга перед операцией?</a><a href="/post/mri/">Что показывает МРТ?</a><a href="/post/scoliosis-faq/">Что важно знать о сколиозе?</a><a class="more" href="/patients/">Все материалы →</a></div></div>
-<Appointment/><div class="end"><a href="/book/">Open <i>Spine</i> Book →</a><p>Работаю над открытым учебником по хирургии позвоночника. Пока здесь собраны материалы из заметок.</p></div></div>):<>
+<Appointment/><a class="more" href="/index.xml">Подписаться на заметки по RSS</a><div class="end"><a href="/book/">Open <i>Spine</i> Book →</a><p>Работаю над открытым учебником по хирургии позвоночника. Пока здесь собраны материалы из заметок.</p></div></div>):<>
 <header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
 {item?<article>
-<a class="back" href={item.kind?'/'+(isBook?book:item.kind)+'/':path.startsWith('authors')?'/':'/'+path.split('/')[0]+'/'}>← {item.kind?titles[isBook?book:item.kind]:titles[path.split('/')[0]]||'Главная'}</a>
+<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>
 <h1>{title}</h1>
-{item.date!=='0001-01-01'&&<small>{item.date} {item.Content&&!item.legacy?'':' · Архив'}</small>}
+{item.date!=='0001-01-01'&&<small><time datetime={item.date}>{item.date}</time> {item.Content&&!item.legacy?'':' · Архив'}</small>}
 {item.cover&&<img class="cover" src={item.cover} alt=""/>}
 {path==='authors/admin'?<>
 <About/>
@@ -114,7 +125,7 @@ const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='
 <p id="empty" hidden>Нет совпадений. Попробуйте другое слово.</p>
 {!path&&<a class="btn" href="/post/">Все записи →</a>}
 </>}
-<footer><a href="/">{settings.name}</a> · <a href="/project/">Материалы</a> · <a href="/book/">Open Spine Book</a></footer></>}</main>
+<footer><a href="/index.xml">RSS</a> · <a href="/">{settings.name}</a> · <a href="/project/">Материалы</a> · <a href="/book/">Open Spine Book</a></footer></>}</main>
 <script is:inline>
 document.querySelector('input[type=search]')?.addEventListener('input',e=>{
  let count=0
