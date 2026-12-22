@@ -1,6 +1,7 @@
 ---
 import {Content as About} from '../about.md'
 import aboutText from '../about.md?raw'
+import Appointment from '../Appointment.astro'
 import settings from '../settings.json'
 import sections from '../sections.json'
 import archive from '../archive.json'
@@ -20,10 +21,10 @@ export function getStaticPaths(){
  if(m) return {...x,title:m.frontmatter.title,Content:m.Content,legacy:true}
  return x
  })].sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.slug.localeCompare(a.slug))
- return ['', 'post','patients','spine-surgery-book','talk','project',...all.map(x=>x.path.slice(1,-1))].map(path=>({params:{path:path||undefined},props:{path,all,item:all.find(x=>x.path==='/'+path+'/')}}))
+ return ['', 'post','patients','book','talk','project',...all.map(x=>x.path.slice(1,-1))].map(path=>({params:{path:path||undefined},props:{path,all,item:all.find(x=>x.path==='/'+path+'/')}}))
 }
 const {path,all,item}=Astro.props
-const book='spine-surgery-book',isBook=path===book||item?.kind==='book'
+const book='book',isBook=path===book||item?.kind==='book'
 const titles={'':settings.name,post:'Заметки',patients:'Пациентам',talk:'Выступления',project:'Материалы',[book]:'Open Spine Book'}
 const title=item?.title||titles[path]
 const pick=s=>s.split(' ').map(id=>all.find(x=>x.slug===id))
@@ -79,8 +80,12 @@ const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='
 <script type="application/ld+json" is:inline set:html={JSON.stringify(data).replaceAll('<','\\u003c')}/>
 </head>
 <body class:list={{book:isBook}}>
+<main>{!path?(<div class="personal"><nav><a href="/authors/admin/">О враче</a><a href="/post/">Заметки</a><a href="/patients/">Пациентам</a><a href="/book/">Open Spine Book</a></nav>
+<div class="intro">{settings.photo&&<img src={settings.photo} alt=""/>}<div><small>{sections.home}</small><h1>{settings.name.split(' ').slice(0,-1).join(' ')}<br/>{settings.name.split(' ').at(-1)}</h1><div class="specialty">{settings.specialty}</div></div></div>
+<div class="columns"><div><h2>Последние заметки</h2>{groups['Последние записи'].slice(0,3).map(x=><a class="story" href={x.path}>{x.title}</a>)}<a class="more" href="/post/">Все заметки →</a></div>
+<div class="patient"><h2>Пациентам</h2><a href="/post/5-questions-to-answer-before-surgery/">Что спросить у хирурга перед операцией?</a><a href="/post/mri/">Что показывает МРТ?</a><a href="/post/scoliosis-faq/">Что важно знать о сколиозе?</a><a class="more" href="/patients/">Все материалы →</a></div></div>
+<Appointment/><div class="end"><a href="/book/">Open <i>Spine</i> Book →</a><p>Работаю над открытым учебником по хирургии позвоночника. Пока здесь собраны материалы из заметок.</p></div></div>):<>
 <header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
-<main>
 {item?<article>
 <a class="back" href={item.kind?'/'+(isBook?book:item.kind)+'/':path.startsWith('authors')?'/':'/'+path.split('/')[0]+'/'}>← {item.kind?titles[isBook?book:item.kind]:titles[path.split('/')[0]]||'Главная'}</a>
 <h1>{title}</h1>
@@ -90,6 +95,7 @@ const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='
 <About/>
 {[['Приём',sections.contacts],['Контакты',settings.contacts]].map(([label,value])=>value&&<><h2>{label}</h2><p style="white-space:pre-line">{value}</p></>)}
 {settings.profiles&&<nav aria-label="Научные профили">{settings.profiles.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('https://')).map(url=><a href={url}>{url.includes('orcid.org')?'ORCID':url.includes('scholar.google')?'Google Scholar':url.includes('pubmed.ncbi')?'PubMed':url}</a>)}</nav>}
+<Appointment/>
 </>:Content?<Content/>:<><div set:html={item.body}/><a class="back" href={'https://github.com/zaborovskii/zaborovskii.github.io/blob/master'+item.path+'index.html'}>Исходный HTML на GitHub →</a></>}
 </article>:<>
 <section class:list={{profile:!path}}>
@@ -102,12 +108,13 @@ const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='
 {!path&&settings.photo&&<img class="portrait" src={settings.photo} alt={settings.name}/>}
 {isBook&&<svg viewBox="0 0 220 450" aria-hidden="true">{Array.from({length:24},(_,i)=><g transform={'translate('+(105+28*Math.sin(i*.33))+','+(10+i*15+i*i*.15)+') rotate('+(-24*Math.cos(i*.33))+') scale('+(.65+i*.023)+')'} fill={i>18?'#f8ae79':'#d0e7dc'} stroke="#163f43"><path d="M-30 -8 Q-12 -5 0 -9 L4 7 Q-13 12 -30 8Z M1 -4 Q12 2 18 -9 L26 -7 Q22 -1 47 10 Q51 18 20 8 L13 12 L8 6 L2 5Z"/></g>)}</svg>}
 </section>
+{path==='patients'&&<Appointment/>}
 {!path?<div class="guide"><h2>Частые вопросы</h2>{[['mri','Что покажет МРТ?'],['5-questions-to-answer-before-surgery','Что спросить до операции?'],['scoliosis-faq','Что важно знать о сколиозе?']].map(([id,t])=><a href={'/post/'+id+'/'}>{t}<span>→</span></a>)}</div>:<input type="search" placeholder="Поиск по названию или разделу" aria-label="Поиск по названию или разделу"/>}
 {Object.entries(groups).filter(([k,v])=>v.length).map(([k,v])=><div class="group">{k&&<h2>{k}</h2>}{v.map(x=><a class="entry" href={x.path}>{!path&&x.cover&&<img class="thumb" src={x.cover} alt=""/>}<small>{isBook&&!x.kind?'Блог · ':''}{x.date.slice(0,4)}</small><b>{x.title}</b><span>→</span></a>)}</div>)}
 <p id="empty" hidden>Нет совпадений. Попробуйте другое слово.</p>
 {!path&&<a class="btn" href="/post/">Все записи →</a>}
 </>}
-</main><footer><a href="/">{settings.name}</a> · <a href="/project/">Материалы</a> · <a href="/spine-surgery-book/">Open Spine Book</a></footer>
+<footer><a href="/">{settings.name}</a> · <a href="/project/">Материалы</a> · <a href="/book/">Open Spine Book</a></footer></>}</main>
 <script is:inline>
 document.querySelector('input[type=search]')?.addEventListener('input',e=>{
  let count=0

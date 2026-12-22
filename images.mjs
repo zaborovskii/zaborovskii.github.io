@@ -6,8 +6,10 @@ const done=new Map()
 for(const file of await readdir(root,{recursive:true})){
  if(!file.endsWith('/index.html')&&file!=='index.html')continue
  const target=path.join(root,file),html=await readFile(target,'utf8')
- let out=html
- for(const [,src] of html.matchAll(/<img\b[^>]*?\bsrc="(\/uploads\/[^"]+)"/gi)){
+ // Withhold the screenshot pending a privacy review.
+ let out=html.replace(/<img\b[^>]*src="\/uploads\/1000274202\.png"[^>]*>/gi,'')
+
+ for(const [,src] of out.matchAll(/<img\b[^>]*?\bsrc="(\/uploads\/[^"]+)"/gi)){
   if(!done.has(src)){
    const input=path.resolve(root,'.'+decodeURIComponent(src).replaceAll('&amp;','&'))
    if(!input.startsWith(dir+path.sep)||!/[.](png|jpe?g|webp)$/i.test(input))throw Error('Invalid upload '+src)
