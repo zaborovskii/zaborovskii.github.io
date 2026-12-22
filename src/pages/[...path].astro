@@ -24,18 +24,21 @@ export function getStaticPaths(){
  return ['', 'post','patients','book','talk','project',...all.map(x=>x.path.slice(1,-1))].map(path=>({params:{path:path||undefined},props:{path,all,item:all.find(x=>x.path==='/'+path+'/')}}))
 }
 const {path,all,item}=Astro.props
-const book='book',isBook=path===book||item?.kind==='book'
+const book='book'
 const titles={'':settings.name,post:'Заметки',patients:'Пациентам',talk:'Выступления',project:'Материалы',[book]:'Open Spine Book'}
 const title=item?.title||titles[path]
 const pick=s=>s.split(' ').map(id=>all.find(x=>x.slug===id))
-const groups=isBook?{
+const topics={
 'Главы':all.filter(x=>x.kind==='book'),
 'Деформации':pick('srs-schwab-classification aebi-classification'),
 'Спинальная онкология':pick('sins-scale enneking tokuhashi tomita-prognosis who-bone-tumors'),
 'Оценка спондилодеза':pick('tan brantigan-steffee'),
 'Функциональная оценка':pick('ecog-scale karnofsky-status muscular-strenght'),
 'Техники и диагностика':pick('spinal-endoscopy-classification modic-changes')
-}:path==='patients'?{
+}
+const topic=Object.keys(topics).find(key=>item && topics[key].includes(item))
+const isBook=path===book||Boolean(topic)
+const groups=isBook?topics:path==='patients'?{
 'Новые памятки':all.filter(x=>x.kind==='patients'),
 'Перед консультацией':pick('5-questions-to-answer-before-surgery russian-spine-forms scoliosis-faq'),
 'Обследования':pick('ct mri x-ray pet biopsy'),
@@ -89,16 +92,61 @@ const data={'@context':'https://schema.org','@type':isArticle?(patientPage?'Medi
 <link rel="alternate" type="application/rss+xml" href="/index.xml" title="Заметки"/>
 <meta property="og:locale" content="ru_RU"/>
 {path&&<script type="application/ld+json" is:inline set:html={JSON.stringify(crumbs).replaceAll('<','\u003c')}/>}
+<style is:global>
+body.book{--wine:#902e2c;--rule:#d9d5cf;background:white;color:#302b29;max-width:1070px;font:19px/1.55 Georgia,serif}
+body.edition{background:#faf6ed;--rule:#d3c8b7}
+.book header,.book footer,.book input,.book .back,.book summary{font:15px/1.5 system-ui}
+.book header{padding:18px 0;color:#62584f}
+.book i,.book small,.book .entry span,.book article a,.book a:hover,.book .back{color:var(--wine)}
+.book .mast,.edition section{border-block:4px double #42352f}
+.book .mast{display:flex;align-items:center;justify-content:space-between;font:clamp(23px,6.6vw,36px) Georgia;letter-spacing:-.05em;padding:13px 0}
+.book .back{letter-spacing:normal}
+.edition section{display:block;text-align:center;background:none;color:inherit;padding:clamp(28px,5vw,56px) 0;border-radius:0}
+.edition section div{margin:auto;max-width:none}
+.edition section small{color:var(--wine);letter-spacing:.13em}
+.edition section p{max-width:560px;margin:0 auto;color:#62584f}
+.edition h1{font-size:clamp(35px,10.4vw,86px)}
+.edition input{border:1px solid var(--rule);border-radius:0;padding:13px;background:#fffdf9;color:inherit}
+.book :focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+.edition h2,.chapter h2{color:var(--wine);letter-spacing:-.025em}
+.edition .entry,.book footer{border-color:var(--rule)}
+.edition .entry{padding:14px 0}
+.edition .entry b{font:normal clamp(18px,2.2vw,23px)/1.32 Georgia,serif}
+.chapter article{max-width:720px}
+.chapter article h1{line-height:1.1;letter-spacing:-.025em}
+.chapter article a{text-underline-offset:3px}
+.chapter table{border-collapse:collapse;max-width:100%;margin:1.4em 0}
+.chapter :is(th,td){background:white;border-bottom:1px solid var(--rule);text-align:left;overflow-wrap:normal;vertical-align:top}
+.chapter thead th,.chapter thead td,.chapter article blockquote{background:#f6eedf}
+.chapter article blockquote{margin:1em 0;padding:1px 18px;border-left:3px solid var(--wine)}
+.chapter figcaption,.chapter caption{font:15px/1.5 system-ui;color:var(--wine);text-align:left}
+.chapter figure{margin:1em 0}
+.chapter article img{cursor:zoom-in}
+.chapter dialog{padding:12px;border:0;max-width:96vw;max-height:95vh}
+.chapter dialog::backdrop{background:#191615cc}
+.chapter dialog div{overflow:auto;max-height:80vh}
+.chapter dialog img{display:block;max-width:100%;max-height:78vh;margin:auto}
+.chapter dialog img.large{width:180vw;max-width:none;max-height:none}
+.chapter dialog button{padding:10px;background:white;border:1px solid var(--rule);color:var(--wine);font:15px system-ui}
+@media(max-width:600px){
+.book header,.book .back{font-size:13px}
+.book header{padding:12px 0}
+.edition section p{font-size:17px}
+.chapter table{font-size:14px}
+.chapter :is(td,th){padding:9px 5px}
+}
+</style>
 </head>
-<body class:list={{book:isBook}}>
+<body class:list={{book:isBook,edition:isBook&&!item,chapter:!!topic}}>
 <main>{!path?(<div class="personal"><nav><a href="/authors/admin/">О враче</a><a href="/post/">Заметки</a><a href="/patients/">Пациентам</a><a href="/book/">Open Spine Book</a></nav>
 <div class="intro">{settings.photo&&<img src={settings.photo} alt=""/>}<div><small>{sections.home}</small><h1>{settings.name.split(' ').slice(0,-1).join(' ')}<br/>{settings.name.split(' ').at(-1)}</h1><div class="specialty">{settings.specialty}</div></div></div>
 <div class="columns"><div><h2>Последние заметки</h2>{groups['Последние записи'].slice(0,3).map(x=><a class="story" href={x.path}>{x.title}</a>)}<a class="more" href="/post/">Все заметки →</a></div>
 <div class="patient"><h2>Пациентам</h2><a href="/post/5-questions-to-answer-before-surgery/">Что спросить у хирурга перед операцией?</a><a href="/post/mri/">Что показывает МРТ?</a><a href="/post/scoliosis-faq/">Что важно знать о сколиозе?</a><a class="more" href="/patients/">Все материалы →</a></div></div>
 <Appointment/><a class="more" href="/index.xml">Подписаться на заметки по RSS</a><div class="end"><a href="/book/">Open <i>Spine</i> Book →</a><p>Работаю над открытым учебником по хирургии позвоночника. Пока здесь собраны материалы из заметок.</p></div></div>):<>
-<header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
+{isBook?<header><a href="/">{settings.name}</a><a href="/post/">Заметки</a></header>:<header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>}
+{topic&&<div class="mast"><a href="/book/">Open <i>Spine</i> Book</a><a class="back" href="/book/">Оглавление</a></div>}
 {item?<article>
-<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>
+{topic?<small>{topic}</small>:<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>}
 <h1>{title}</h1>
 {item.date!=='0001-01-01'&&<small><time datetime={item.date}>{item.date}</time> {item.Content&&!item.legacy?'':' · Архив'}</small>}
 {item.cover&&<img class="cover" src={item.cover} alt=""/>}
@@ -108,20 +156,21 @@ const data={'@context':'https://schema.org','@type':isArticle?(patientPage?'Medi
 {settings.profiles&&<nav aria-label="Научные профили">{settings.profiles.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('https://')).map(url=><a href={url}>{url.includes('orcid.org')?'ORCID':url.includes('scholar.google')?'Google Scholar':url.includes('pubmed.ncbi')?'PubMed':url}</a>)}</nav>}
 <Appointment/>
 </>:Content?<Content/>:<><div set:html={item.body}/><a class="back" href={'https://github.com/zaborovskii/zaborovskii.github.io/blob/master'+item.path+'index.html'}>Исходный HTML на GitHub →</a></>}
+{topic&&<p><a href="/book/">← К оглавлению Open Spine Book</a></p>}
 </article>:<>
 <section class:list={{profile:!path}}>
 <div><small>{isBook?'Хирургия позвоночника  /  Для коллег':!path?sections.home:settings.name}</small>
-<h1>{title}</h1>
+<h1>{isBook?<>Open <i>Spine</i> Book</>:title}</h1>
 {!path&&<><p>{settings.specialty}</p><a class="btn" href="/patients/">Пациентам →</a> <a class="bio" href="/authors/admin/">О враче</a></>}
-{isBook&&<p>Практическое руководство по хирургии позвоночника. Первая подборка из архива блога.</p>}
+{isBook&&<p>Открытый учебник по хирургии позвоночника для врачей. В основе первых разделов — материалы из архива заметок.</p>}
 {path==='patients'&&<p>Ответы на вопросы об обследованиях, операциях и подготовке к консультации.</p>}
 </div>
 {!path&&settings.photo&&<img class="portrait" src={settings.photo} alt={settings.name}/>}
-{isBook&&<svg viewBox="0 0 220 450" aria-hidden="true">{Array.from({length:24},(_,i)=><g transform={'translate('+(105+28*Math.sin(i*.33))+','+(10+i*15+i*i*.15)+') rotate('+(-24*Math.cos(i*.33))+') scale('+(.65+i*.023)+')'} fill={i>18?'#f8ae79':'#d0e7dc'} stroke="#163f43"><path d="M-30 -8 Q-12 -5 0 -9 L4 7 Q-13 12 -30 8Z M1 -4 Q12 2 18 -9 L26 -7 Q22 -1 47 10 Q51 18 20 8 L13 12 L8 6 L2 5Z"/></g>)}</svg>}
+
 </section>
 {path==='patients'&&<Appointment/>}
 {!path?<div class="guide"><h2>Частые вопросы</h2>{[['mri','Что покажет МРТ?'],['5-questions-to-answer-before-surgery','Что спросить до операции?'],['scoliosis-faq','Что важно знать о сколиозе?']].map(([id,t])=><a href={'/post/'+id+'/'}>{t}<span>→</span></a>)}</div>:<input type="search" placeholder="Поиск по названию или разделу" aria-label="Поиск по названию или разделу"/>}
-{Object.entries(groups).filter(([k,v])=>v.length).map(([k,v])=><div class="group">{k&&<h2>{k}</h2>}{v.map(x=><a class="entry" href={x.path}>{!path&&x.cover&&<img class="thumb" src={x.cover} alt=""/>}<small>{isBook&&!x.kind?'Блог · ':''}{x.date.slice(0,4)}</small><b>{x.title}</b><span>→</span></a>)}</div>)}
+{Object.entries(groups).filter(([k,v])=>v.length).map(([k,v])=><div class="group">{k&&<h2>{k}</h2>}{v.map(x=><a class="entry" href={x.path}>{!path&&x.cover&&<img class="thumb" src={x.cover} alt=""/>}<small>{x.date.slice(0,4)}</small><b>{x.title}</b><span>→</span></a>)}</div>)}
 <p id="empty" hidden>Нет совпадений. Попробуйте другое слово.</p>
 {!path&&<a class="btn" href="/post/">Все записи →</a>}
 </>}
@@ -139,4 +188,24 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
  }
  document.querySelector('#empty').hidden=count>0
 })
-</script></body></html>
+</script>{topic&&<dialog id="plate" aria-label="Просмотр иллюстрации"><button id="enlarge">Увеличить</button> <button id="dismiss">Закрыть ×</button><div><img alt=""/></div></dialog>}
+<script is:inline>
+{
+ const plate=document.getElementById('plate')
+ if(plate){
+  const pic=plate.querySelector('img'),zoom=plate.querySelector('#enlarge')
+  plate.querySelector('#dismiss').onclick=()=>plate.close()
+  zoom.onclick=()=>{zoom.textContent=pic.classList.toggle('large')?'Вписать':'Увеличить'}
+  for(const img of document.querySelectorAll('article img')){
+   if(img.closest('a,button'))continue
+   img.tabIndex=0
+   img.setAttribute('role','button')
+   img.setAttribute('aria-label','Увеличить рисунок '+img.alt)
+   img.onclick=()=>{pic.src=img.currentSrc;pic.alt=img.alt;pic.className='';zoom.textContent='Увеличить';plate.showModal()}
+   img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
+  }
+ }
+}
+</script>
+</body></html>
+
