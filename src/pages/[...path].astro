@@ -39,8 +39,43 @@ const groups=isBook?{
 'Лечение':pick('spinal-fusion vertebroplasty types-of-decompression-surgery rfd')
 }:path?{'':all.filter(x=>x.path.startsWith('/'+path+'/')||x.kind===path)}:{'Последние записи':all.filter(x=>x.path.startsWith('/post/')||x.kind==='post').slice(0,4)}
 const Content=item?.Content
+const site='https://zaborovskii.github.io'
+const canonical=site+Astro.url.pathname
+const author={ '@type':'Person',name:settings.name,url:site+'/authors/admin/',jobTitle:settings.specialty }
+const isArticle=Boolean(item?.Content)
+const labels={
+ '':settings.specialty+'. Хирургия позвоночника, заметки для коллег и материалы для пациентов.',
+ post:'Заметки о хирургии позвоночника, исследованиях и медицинских технологиях.',
+ patients:'Подготовка к консультации, обследования и лечение заболеваний позвоночника.',
+ talk:'Доклады и вебинары по хирургии позвоночника.',
+ project:'Памятки, опросники и материалы о заболеваниях позвоночника.',
+ [book]:'Практическое руководство по хирургии позвоночника для врачей.',
+ 'authors/admin':sections.bio
+}
+const raw=Content ? await ContentRaw(item.slug,item.kind) : item?.body
+function ContentRaw(slug,kind){
+ const files=import.meta.glob(['../entries/*.md','../patients/*.md'],{query:'?raw',import:'default'})
+ return files['../'+(kind==='patients'?'patients':'entries')+'/'+slug+'.md']?.()
+}
+const clean=String(labels[path]||raw||title).replace(/^---[\s\S]*?\n---\s*/,'').replace(/<[^>]*>|!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*_]/g,'').replace(/\s+/g,' ').trim()||title
+const description=clean.length>165?clean.slice(0,162).replace(/\s+\S*$/,'')+'…':clean
+const fullTitle=path&&path!=='authors/admin'?title+' — '+settings.name:title+' — хирургия позвоночника'
+const image=item?.cover||(!path?settings.photo:null)
+const preview=image&&!image.startsWith('/uploads/')?new URL(image,site).href:undefined
+const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='authors/admin'?'ProfilePage':path?'CollectionPage':'WebSite',url:canonical,name:title,description,inLanguage:'ru',image:preview,...(isArticle?{headline:title,author,datePublished:item.date,mainEntityOfPage:canonical}:path==='authors/admin'?{mainEntity:author}:{})}
+
 ---
-<!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} · НЗ</title></head>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{fullTitle}</title>
+<meta name="description" content={description}/>
+<link rel="canonical" href={canonical}/>
+<meta property="og:url" content={canonical}/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/>
+<meta property="og:type" content={isArticle?'article':'website'}/>
+{preview&&<meta property="og:image" content={preview}/>}
+{isArticle&&<meta name="author" content={settings.name}/>}
+<script type="application/ld+json" is:inline set:html={JSON.stringify(data).replaceAll('<','\\u003c')}/>
+</head>
 <body class:list={{book:isBook}}>
 <header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','Обо мне'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
 <main>

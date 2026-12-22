@@ -25,3 +25,11 @@ for(const file of await readdir(root,{recursive:true})){
 }
 await rm(dir,{recursive:true,force:true})
 console.log('WebP:',done.size)
+const urls=(await readdir(root,{recursive:true}))
+ .filter(f=>f.endsWith('index.html')&&!f.startsWith('spine-surgery-book/'))
+ .map(f=>'https://zaborovskii.github.io/'+f.slice(0,-10).split('/').map(encodeURIComponent).join('/')).sort()
+await writeFile(path.join(root,'sitemap.xml'),[
+ '<?xml version="1.0" encoding="UTF-8"?>',
+ '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+ ...urls.map(url=>'  <url><loc>'+url+'</loc></url>'),'</urlset>'
+].join('\n'))
