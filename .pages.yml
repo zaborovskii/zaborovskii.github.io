@@ -40,10 +40,13 @@ content:
     path: src/sections.json
     fields:
       - {name: home, label: Главная — текст над именем, type: string}
-      - {name: bio, label: Обо мне, type: text}
-      - {name: experience, label: Образование и опыт, type: text}
-      - {name: science, label: Научные интересы, type: text}
       - {name: contacts, label: Условия приёма, type: text}
+  - name: about
+    label: О враче
+    type: file
+    path: src/about.md
+    fields:
+      - {name: body, label: Биография, type: rich-text}
   - name: settings
     type: file
     label: Настройки

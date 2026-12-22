@@ -1,4 +1,6 @@
 ---
+import {Content as About} from '../about.md'
+import aboutText from '../about.md?raw'
 import settings from '../settings.json'
 import sections from '../sections.json'
 import archive from '../archive.json'
@@ -50,7 +52,7 @@ const labels={
  talk:'Доклады и вебинары по хирургии позвоночника.',
  project:'Памятки, опросники и материалы о заболеваниях позвоночника.',
  [book]:'Практическое руководство по хирургии позвоночника для врачей.',
- 'authors/admin':sections.bio
+ 'authors/admin':aboutText.split('\n')[0]
 }
 const raw=Content ? await ContentRaw(item.slug,item.kind) : item?.body
 function ContentRaw(slug,kind){
@@ -77,7 +79,7 @@ const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='
 <script type="application/ld+json" is:inline set:html={JSON.stringify(data).replaceAll('<','\\u003c')}/>
 </head>
 <body class:list={{book:isBook}}>
-<header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','Обо мне'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
+<header><a class="brand" href="/">{settings.name.split(' ').map(s=>s[0]).join('')}<span> / </span>{settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>
 <main>
 {item?<article>
 <a class="back" href={item.kind?'/'+(isBook?book:item.kind)+'/':path.startsWith('authors')?'/':'/'+path.split('/')[0]+'/'}>← {item.kind?titles[isBook?book:item.kind]:titles[path.split('/')[0]]||'Главная'}</a>
@@ -85,15 +87,15 @@ const data={'@context':'https://schema.org','@type':isArticle?'Article':path==='
 {item.date!=='0001-01-01'&&<small>{item.date} {item.Content&&!item.legacy?'':' · Архив'}</small>}
 {item.cover&&<img class="cover" src={item.cover} alt=""/>}
 {path==='authors/admin'?<>
-<p style="white-space:pre-line">{sections.bio}</p>
-{[['Образование и опыт',sections.experience],['Научные интересы',sections.science],['Приём',sections.contacts],['Контакты',settings.contacts]].map(([label,value])=>value&&<><h2>{label}</h2><p style="white-space:pre-line">{value}</p></>)}
-{settings.profiles&&<><h2>Научные профили</h2>{settings.profiles.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('https://')).map(url=><p><a href={url}>{url}</a></p>)}</>}
+<About/>
+{[['Приём',sections.contacts],['Контакты',settings.contacts]].map(([label,value])=>value&&<><h2>{label}</h2><p style="white-space:pre-line">{value}</p></>)}
+{settings.profiles&&<nav aria-label="Научные профили">{settings.profiles.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('https://')).map(url=><a href={url}>{url.includes('orcid.org')?'ORCID':url.includes('scholar.google')?'Google Scholar':url.includes('pubmed.ncbi')?'PubMed':url}</a>)}</nav>}
 </>:Content?<Content/>:<><div set:html={item.body}/><a class="back" href={'https://github.com/zaborovskii/zaborovskii.github.io/blob/master'+item.path+'index.html'}>Исходный HTML на GitHub →</a></>}
 </article>:<>
 <section class:list={{profile:!path}}>
 <div><small>{isBook?'Хирургия позвоночника  /  Для коллег':!path?sections.home:settings.name}</small>
 <h1>{title}</h1>
-{!path&&<><p>{settings.specialty}</p><a class="btn" href="/patients/">Пациентам →</a> <a class="bio" href="/authors/admin/">Обо мне</a></>}
+{!path&&<><p>{settings.specialty}</p><a class="btn" href="/patients/">Пациентам →</a> <a class="bio" href="/authors/admin/">О враче</a></>}
 {isBook&&<p>Практическое руководство по хирургии позвоночника. Первая подборка из архива блога.</p>}
 {path==='patients'&&<p>Ответы на вопросы об обследованиях, операциях и подготовке к консультации.</p>}
 </div>
