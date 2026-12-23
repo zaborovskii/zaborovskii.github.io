@@ -122,3 +122,13 @@ for(const page of pages){
  ${text(836,575,24,'zaborovskii.github.io',accent,'DejaVu Sans')}`
  await draw(1200,630,body).png().toFile(path.join(target,'share.png'))
 }
+
+const osbIcon=`<rect width="96" height="96" rx="16" fill="#faf6ed"/>
+<g fill="#30363b" fill-rule="evenodd">
+<path d="M18 26C-1 26 -1 70 18 70S37 26 18 26ZM18 32C10 32 10 64 18 64S26 32 18 32Z"/>
+<path fill="#902e2c" d="M60 29L58 41H54Q54 30 47 33C40 37 48 43 53 47C66 59 53 77 34 67L36 55H40Q40 67 48 63C55 58 45 52 41 48C29 36 42 20 60 29Z"/>
+<path d="M63 27H78C93 27 94 43 85 47C97 51 94 69 79 69H63V65L66 64V32L63 31ZM74 33V44H77C84 44 84 33 77 33ZM74 50V63H78C86 63 86 50 78 50Z"/>
+</g>`
+for(const [file,size] of [['osb-icon.png',96],['osb-touch.png',180]]){
+ await draw(384,384,`<g transform="scale(4)">${osbIcon}</g>`).resize(size).png().toFile(path.join(root,file))
+}
