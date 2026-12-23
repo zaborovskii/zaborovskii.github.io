@@ -103,10 +103,38 @@ for(const page of pages){
  const ink=book?'#302620':'#fffaf0',accent=book?'#902e2c':'#f3d9b4'
  const text=(x,y,n,value,color=ink,font='DejaVu Serif')=>`<text x="${x}" y="${y}" font-family="${font}" font-size="${n}" fill="${color}">${xml(value)}</text>`
  const name=page.name.trim()
+ if(page.url===site+'/'){
+  const slate='#465463'
+  const words=name.split(' ')
+  const surname=words.pop()
+  const spine=Array.from({length:15},(_,i)=>{
+   const t=i*.36-1
+   const x=111+39*Math.sin(t)
+   return `<g transform="translate(${x} ${i*48-20}) rotate(${-16*Math.cos(t)}) scale(${.82+i*.028})">
+    <path d="M-50 -15 Q-46 -20 -39 -17 Q-21 -12 -3 -17 Q3 -18 2 -11 L1 10 Q5 19 -4 17 Q-22 13 -43 17 Q-52 19 -50 12 Q-46 0 -50 -15Z" fill="url(#bone)"/>
+    <path d="M1 -6 Q14 -6 15 -14 Q20 -23 27 -17 L32 -13 L26 -4 Q25 2 44 9 L66 20 Q73 28 62 27 L29 17 Q21 15 23 23 Q14 26 12 16 Q10 7 0 7Z" fill="url(#bone)"/>
+    <path d="M-43 -11 Q-24 -6 -5 -12 M6 1 Q17 1 19 -7 M24 8 L49 18" fill="none" stroke="#fff9df" stroke-width="1.5"/>
+   </g>`
+  }).join('')
+  const cover=`<defs>
+   <linearGradient id="paper" x2="0.4" y2="1"><stop stop-color="#fffdf7"/><stop offset="1" stop-color="#fff2d6"/></linearGradient>
+   <linearGradient id="bone" x2="0.9" y2="0.3"><stop stop-color="#cfad80"/><stop offset=".34" stop-color="#fff0d0"/><stop offset="1" stop-color="#d6b98f"/></linearGradient>
+   <linearGradient id="band" x2=".6" y2="1"><stop stop-color="#596c7a"/><stop offset="1" stop-color="#354253"/></linearGradient></defs>
+   <rect width="1200" height="630" fill="url(#paper)"/><rect width="238" height="630" fill="url(#band)"/>${spine}
+   ${text(303,101,32,'ХИРУРГИЯ ПОЗВОНОЧНИКА',slate,'DejaVu Sans')}
+   <path d="M304 129H1126" stroke="#95704a" stroke-width="3"/>
+   ${text(299,264,68,words.join(' '),slate)}
+   ${text(295,378,109,surname,slate)}
+   <rect x="301" y="426" width="899" height="68" fill="${slate}"/>
+   ${text(326,472,34,'Травматолог-ортопед, нейрохирург','#fff8e7','DejaVu Sans')}
+   ${text(303,570,29,'zaborovskii.github.io',slate,'DejaVu Sans')}`
+  await draw(1200,630,cover).png().toFile(path.join(target,'share.png'))
+  continue
+ }
  const lines=['']
  for(const word of name.split(/\s+/)){
   const i=lines.length-1
-  if(lines[i] && (lines[i].length+word.length>29 || (page.url===site+'/' && word==='Заборовский')))lines.push(word)
+  if(lines[i] && lines[i].length+word.length>29)lines.push(word)
   else lines[i]+=(lines[i]?' ':'')+word
  }
  if(lines.length>5){lines.length=5;lines[4]+='…'}
@@ -116,7 +144,7 @@ for(const page of pages){
  <rect width="1200" height="630" fill="${book?'#faf6ed':'url(#slate)'}"/>
  ${text(80,87,30,book && page.url!==site+'/book/'?'OPEN SPINE BOOK':'ХИРУРГИЯ ПОЗВОНОЧНИКА',accent,'DejaVu Sans')}
  <path d="M80 119H1120 M80 125H1120 M80 514H1120" stroke="${accent}" stroke-width="2"/>
- ${title}${text(80,576,31,page.url===site+'/'?'Травматолог-ортопед, нейрохирург':'Никита Сергеевич Заборовский')}
+ ${title}${text(80,576,31,'Никита Сергеевич Заборовский')}
  ${text(836,575,24,'zaborovskii.github.io',accent,'DejaVu Sans')}`
  await draw(1200,630,body).png().toFile(path.join(target,'share.png'))
 }
