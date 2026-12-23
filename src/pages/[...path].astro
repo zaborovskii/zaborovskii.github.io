@@ -163,9 +163,9 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 <p>Только после вашего разрешения сайт загружает Google Tag Manager с Google Analytics и Яндекс Метрику. Цель — понять, какие материалы читают и насколько удобно пользоваться сайтом. Сервисы могут использовать cookie, идентификаторы браузера, сведения об устройстве, IP-адрес, источник перехода, адреса и заголовки страниц, время посещения и действия на сайте. Просмотр медицинских материалов может указывать на интерес к теме здоровья.</p>
 <p>Сайт отмечает нажатия на телефон и ссылку для записи. По этим событиям нельзя установить, состоялся ли звонок или приём. При переходе на сайт клиники действуют её правила. На этом сайте нет формы для отправки медицинских документов.</p>
 <h2>Запись действий</h2>
-<p>Если отдельно разрешить Вебвизор, Яндекс Метрика сможет воспроизводить посещение по изменениям страницы, прокрутке, движениям указателя и нажатиям. Поля поиска исключены из записи. По результатам фильтрации может быть видна тема поиска. Не вводите личные сведения в строку поиска.</p>
+<p>Если нажать «Принять» в уведомлении, Яндекс Метрика сможет воспроизводить посещение по изменениям страницы, прокрутке, движениям указателя и нажатиям. Поля поиска исключены из записи. По результатам фильтрации может быть видна тема поиска. Не вводите личные сведения в строку поиска.</p>
 <h2>Как изменить выбор</h2>
-<p>Нажмите «Настроить аналитику» внизу страницы. Для отключения записи снимите отметку Вебвизора и нажмите «Разрешить». Для отключения всей аналитики нажмите «Отказаться». Выбор хранится в локальном хранилище браузера до изменения или очистки данных сайта. В другом браузере выбор нужно сделать заново.</p>
+<p>Кнопка «Принять» включает аналитику и Вебвизор. Чтобы оставить только статистику, нажмите «Настроить аналитику» внизу страницы, снимите отметку Вебвизора и нажмите «Принять». Чтобы отключить всю аналитику, нажмите «Отклонить». Выбор хранится в локальном хранилище браузера до изменения или очистки данных сайта. В другом браузере выбор нужно сделать заново.</p>
 <p>Отзыв согласия останавливает дальнейший сбор на этом сайте. Он не удаляет ранее отправленные сведения. Cookie можно удалить в браузере. Сроки хранения зависят от настроек и правил сервисов. Обработка может происходить в других странах. Условия и способы обращения по поводу данных доступны у <a href="https://policies.google.com/privacy?hl=ru">Google</a> и <a href="https://yandex.ru/legal/confidential/">Яндекса</a>.</p>
 </article>:item?<article>
 {topic?<small>{topic}</small>:<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>}
@@ -238,17 +238,25 @@ footer a[href="/book/"] i,.chapter article a[href="/book/"] i{color:inherit}
 .stats-choice{margin:24px auto;text-align:center}
 .stats-choice button,.stats-panel button{cursor:pointer;background:transparent;color:inherit;font:14px system-ui;padding:10px;text-decoration:underline}
 .stats-choice button{border:0}
-.stats-panel{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,560px);z-index:20;background:#fff;color:#30363b;border:1px solid #dddad3;border-radius:12px;padding:16px;box-shadow:0 3px 20px #0002;font:15px/1.45 system-ui;max-height:85vh;overflow:auto}
-.stats-panel p{margin:0 0 12px}
+.stats-panel{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,900px);z-index:20;background:#fffdf9;color:#30363b;border:1px solid #dddad3;border-radius:12px;padding:12px 16px;box-shadow:0 3px 16px #0001;font:14px/1.4 system-ui;max-height:85vh;overflow:auto}
+.stats-panel:not([hidden]){display:flex;align-items:center;gap:12px;justify-content:space-between}
+.stats-panel p{margin:0}
+.stats-panel label[hidden]{display:none}
+.stats-panel:not([hidden]):has(label:not([hidden])){display:block;max-width:480px}
+.stats-panel label{margin:10px 0}
+.stats-panel a{color:#805b39;text-decoration:underline}
+.stats-panel button{min-height:42px}
+@media(max-width:800px){.stats-panel:not([hidden]){display:block;padding:11px 13px}.stats-panel div{margin-top:9px}}
+body:has(.stats-panel:not([hidden])){padding-bottom:160px}
 .stats-panel div{display:flex;gap:8px}
 .stats-panel button{flex:1;border:1px solid #465360;border-radius:8px;text-decoration:none}
 .stats-panel button:hover{background:#f0efea}
 </style>
 <div class="stats-choice"><a style="font:14px system-ui;text-decoration:underline" href="/privacy/">Конфиденциальность</a> <button type="button" hidden aria-controls="stats-panel">Настроить аналитику</button></div>
 <div class="stats-panel" id="stats-panel" hidden role="region" aria-label="Аналитика сайта">
-<p>Разрешить аналитику? Google Analytics и Яндекс Метрика могут использовать cookie и получать сведения о посещённых страницах и нажатиях на ссылки. Решение можно изменить внизу страницы. <a style="text-decoration:underline" href="/privacy/" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
-<label><input id="record-visit" class="ym-disable-keys" type="checkbox"/>Также разрешить Вебвизору Яндекса записывать действия на странице, включая прокрутку, движения указателя и нажатия. Текст в полях поиска скрыт.</label>
-<div><button type="button" id="no-stats">Отказаться</button><button type="button" id="yes-stats">Разрешить</button></div>
+<p>Мы используем cookie и Вебвизор для анализа посещаемости сайта. <a href="/privacy/">Подробнее</a></p>
+<label hidden><input id="record-visit" class="ym-disable-keys" type="checkbox"/>Также разрешить Вебвизору Яндекса записывать действия на странице, включая прокрутку, движения указателя и нажатия. Текст в полях поиска скрыт.</label>
+<div><button type="button" id="no-stats">Отклонить</button><button type="button" id="yes-stats">Принять</button></div>
 </div>
 <script is:inline>
 {
@@ -292,8 +300,8 @@ footer a[href="/book/"] i,.chapter article a[href="/book/"] i{color:inherit}
   if(value!=='no')enable(value==='replay')
  }
  settings.querySelector('button').hidden=false
- settings.querySelector('button').onclick=()=>{record.checked=choice==='replay';panel.hidden=false;panel.querySelector('button').focus()}
- panel.querySelector('#yes-stats').onclick=()=>choose(record.checked?'replay':'yes')
+ settings.querySelector('button').onclick=()=>{record.parentElement.hidden=false;record.checked=choice==='replay';panel.hidden=false;panel.querySelector('button').focus()}
+ panel.querySelector('#yes-stats').onclick=()=>choose((record.parentElement.hidden||record.checked)?'replay':'yes')
  panel.querySelector('#no-stats').onclick=()=>choose('no')
  record.checked=choice==='replay'
  if(choice==='yes'||choice==='replay')enable(record.checked)
