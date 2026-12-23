@@ -219,14 +219,14 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
 </style>
 <div class="stats-choice" hidden><button type="button" aria-controls="stats-panel">Настроить аналитику</button></div>
 <div class="stats-panel" id="stats-panel" hidden role="region" aria-label="Аналитика сайта">
-<p>Разрешить аналитику? Google Tag Manager и Яндекс Метрика могут использовать cookie и получать сведения о посещённых страницах и нажатиях на ссылки. Решение можно изменить внизу страницы.</p>
+<p>Разрешить аналитику? Google Analytics и Яндекс Метрика могут использовать cookie и получать сведения о посещённых страницах и нажатиях на ссылки. Решение можно изменить внизу страницы.</p>
 <div><button type="button" id="no-stats">Отказаться</button><button type="button" id="yes-stats">Разрешить</button></div>
 </div>
 <script is:inline>
 {
- const key='analytics-choice-v1',panel=document.querySelector('#stats-panel'),settings=document.querySelector('.stats-choice')
+ const key='analytics-choice-v2',panel=document.querySelector('#stats-panel'),settings=document.querySelector('.stats-choice')
  let enabled=false,choice
- try{choice=localStorage.getItem(key)}catch{}
+ try{choice=localStorage.getItem(key) || (localStorage.getItem("analytics-choice-v1")==="no"?"no":null)}catch{}
  function loadScript(src){
   const script=document.createElement('script')
   script.src=src
@@ -238,6 +238,9 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
   if(enabled)return
   enabled=true
   window.dataLayer=window.dataLayer||[]
+  function googleTag(){window.dataLayer.push(arguments)}
+  googleTag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})
+  googleTag('set',{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer.split(/[?#]/)[0]})
   window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'})
   loadScript('https://www.googletagmanager.com/gtm.js?id=GTM-TRVWRCP')
   window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)}
@@ -249,7 +252,7 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
    const a=e.target.closest('a')
    if(!a)return
    const goal=a.protocol==='tel:'?'phone_click':a.hostname==='rniito.ru'&&a.pathname.includes('konsuljtativniy_priem')?'appointment_click':null
-   if(goal){window.ym(50002336,'reachGoal',goal);window.dataLayer.push({event:goal})}
+   if(goal){window.ym(50002336,'reachGoal',goal);googleTag('event',goal,{send_to:'G-JG1JJF5053'})}
   })
  }
  function choose(value){
