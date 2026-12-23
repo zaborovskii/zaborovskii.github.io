@@ -21,11 +21,11 @@ export function getStaticPaths(){
  if(m) return {...x,title:m.frontmatter.title,Content:m.Content,legacy:true}
  return x
  })].sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.slug.localeCompare(a.slug))
- return ['', 'post','patients','book','talk','project',...all.map(x=>x.path.slice(1,-1))].map(path=>({params:{path:path||undefined},props:{path,all,item:all.find(x=>x.path==='/'+path+'/')}}))
+ return ['', 'post','patients','privacy','book','talk','project',...all.map(x=>x.path.slice(1,-1))].map(path=>({params:{path:path||undefined},props:{path,all,item:all.find(x=>x.path==='/'+path+'/')}}))
 }
 const {path,all,item}=Astro.props
 const book='book'
-const titles={'':settings.name,post:'Заметки',patients:'Пациентам',talk:'Выступления',project:'Материалы',[book]:'Open Spine Book'}
+const titles={privacy:'Политика конфиденциальности','':settings.name,post:'Заметки',patients:'Пациентам',talk:'Выступления',project:'Материалы',[book]:'Open Spine Book'}
 const title=item?.title||titles[path]
 const pick=s=>s.split(' ').map(id=>all.find(x=>x.slug===id))
 const topics={
@@ -53,7 +53,7 @@ const author={ '@type':'Person','@id':site+'/authors/admin/#person',
  affiliation:[{'@type':'Organization',name:'НМИЦ травматологии и ортопедии имени Р. Р. Вредена',url:'https://rniito.ru/'},{'@type':'CollegeOrUniversity',name:'Санкт-Петербургский государственный университет',url:'https://spbu.ru/'}],
  name:settings.name,url:site+'/authors/admin/',jobTitle:settings.specialty }
 const isArticle=Boolean(item?.Content)
-const labels={
+const labels={privacy:'Какие данные обрабатывают сайт, Google Analytics и Яндекс Метрика, как отключить аналитику и запись действий.',
  '':settings.specialty+'. Хирургия позвоночника, заметки для коллег и материалы для пациентов.',
  post:'Заметки о хирургии позвоночника, исследованиях и медицинских технологиях.',
  patients:'Подготовка к консультации, обследования и лечение заболеваний позвоночника.',
@@ -70,13 +70,12 @@ function ContentRaw(slug,kind){
 const clean=String(labels[path]||raw||title).replace(/^---[\s\S]*?\n---\s*/,'').replace(/<[^>]*>|!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*_]/g,'').replace(/\s+/g,' ').trim()||title
 const description=clean.length>165?clean.slice(0,162).replace(/\s+\S*$/,'')+'…':clean
 const fullTitle=path==='authors/admin'?settings.name+' — о враче':path&&path!=='authors/admin'?title+' — '+settings.name:title+' — хирургия позвоночника'
-const image=item?.cover||(!path?settings.photo:null)
-const preview=image&&!image.startsWith('/uploads/')?new URL(image,site).href:undefined
+const preview=canonical+'share.png'
 const parent=item?.kind==='patients'?'patients':item?.kind==='post'?'post':path.split('/')[0]
 const trail=[['Главная','/'],...(item&&titles[parent]?[[titles[parent],'/'+parent+'/']]:[]),[title,Astro.url.pathname]]
 const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:trail.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:site+url}))}
 const patientPage=parent==='patients'||'5-questions-to-answer-before-surgery russian-spine-forms scoliosis-faq ct mri x-ray pet biopsy spinal-fusion vertebroplasty types-of-decompression-surgery rfd'.split(' ').includes(item?.slug)
-const data={'@context':'https://schema.org','@type':isArticle?(patientPage?'MedicalWebPage':item.kind==='post'?'BlogPosting':'Article'):path==='authors/admin'?'ProfilePage':path?'CollectionPage':'WebSite',url:canonical,name:title,description,inLanguage:'ru',image:preview,...(isArticle?{headline:title,author,datePublished:item.date,...(patientPage?{}:{mainEntityOfPage:canonical})}:path==='authors/admin'?{mainEntity:author}:{})}
+const data={'@context':'https://schema.org','@type':path==='privacy'?'WebPage':isArticle?(patientPage?'MedicalWebPage':item.kind==='post'?'BlogPosting':'Article'):path==='authors/admin'?'ProfilePage':path?'CollectionPage':'WebSite',url:canonical,name:title,description,inLanguage:'ru',image:preview,...(isArticle?{headline:title,author,datePublished:item.date,...(patientPage?{}:{mainEntityOfPage:canonical})}:path==='authors/admin'?{mainEntity:author}:{})}
 
 ---
 <!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{fullTitle}</title>
@@ -90,6 +89,16 @@ const data={'@context':'https://schema.org','@type':isArticle?(patientPage?'Medi
 {isArticle&&<meta name="author" content={settings.name}/>}
 <script type="application/ld+json" is:inline set:html={JSON.stringify(data).replaceAll('<','\\u003c')}/>
 <link rel="alternate" type="application/rss+xml" href="/index.xml" title="Заметки"/>
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content={title}/>
+<meta property="og:site_name" content={isBook?'Open Spine Book':settings.name}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content={preview}/>
+<meta name="twitter:title" content={title}/>
+<meta name="twitter:description" content={description}/>
 <meta property="og:locale" content="ru_RU"/>
 {path&&<script type="application/ld+json" is:inline set:html={JSON.stringify(crumbs).replaceAll('<','\u003c')}/>}
 <style is:global>
@@ -145,7 +154,20 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 <Appointment/><a class="more" href="/index.xml">Подписаться на заметки по RSS</a><div class="end"><a href="/book/">Open <i>Spine</i> Book →</a><p>Работаю над открытым учебником по хирургии позвоночника. Пока здесь собраны материалы из заметок.</p></div></div>):<>
 {isBook?<header><a href="/">{settings.name}</a><a href="/post/">Заметки</a></header>:<header><a class="brand" href="/">{settings.name.split(' ')[0]} {settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{p===book?<>Open <i>Spine</i> Book</>:label}</a>)}</nav></header>}
 {topic&&<div class="mast"><a href="/book/">Open <i>Spine</i> Book</a><a class="back" href="/book/">Оглавление</a></div>}
-{item?<article>
+{path==='privacy'?<article class="privacy">
+<h1>{title}</h1>
+<p>Никита Сергеевич Заборовский ведёт этот сайт и открытый учебник Open Spine Book. Здесь можно читать материалы без регистрации, аналитики и записи действий.</p>
+<h2>При открытии страницы</h2>
+<p>Сайт размещён на GitHub Pages. Для доставки страниц и защиты сервиса GitHub получает технические данные запроса, включая IP-адрес. Подробнее — в <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">политике GitHub</a>.</p>
+<h2>Статистика посещений</h2>
+<p>Только после вашего разрешения сайт загружает Google Tag Manager с Google Analytics и Яндекс Метрику. Цель — понять, какие материалы читают и насколько удобно пользоваться сайтом. Сервисы могут использовать cookie, идентификаторы браузера, сведения об устройстве, IP-адрес, источник перехода, адреса и заголовки страниц, время посещения и действия на сайте. Просмотр медицинских материалов может указывать на интерес к теме здоровья.</p>
+<p>Сайт отмечает нажатия на телефон и ссылку для записи. По этим событиям нельзя установить, состоялся ли звонок или приём. При переходе на сайт клиники действуют её правила. На этом сайте нет формы для отправки медицинских документов.</p>
+<h2>Запись действий</h2>
+<p>Если отдельно разрешить Вебвизор, Яндекс Метрика сможет воспроизводить посещение по изменениям страницы, прокрутке, движениям указателя и нажатиям. Поля поиска исключены из записи. По результатам фильтрации может быть видна тема поиска. Не вводите личные сведения в строку поиска.</p>
+<h2>Как изменить выбор</h2>
+<p>Нажмите «Настроить аналитику» внизу страницы. Для отключения записи снимите отметку Вебвизора и нажмите «Разрешить». Для отключения всей аналитики нажмите «Отказаться». Выбор хранится в локальном хранилище браузера до изменения или очистки данных сайта. В другом браузере выбор нужно сделать заново.</p>
+<p>Отзыв согласия останавливает дальнейший сбор на этом сайте. Он не удаляет ранее отправленные сведения. Cookie можно удалить в браузере. Сроки хранения зависят от настроек и правил сервисов. Обработка может происходить в других странах. Условия и способы обращения по поводу данных доступны у <a href="https://policies.google.com/privacy?hl=ru">Google</a> и <a href="https://yandex.ru/legal/confidential/">Яндекса</a>.</p>
+</article>:item?<article>
 {topic?<small>{topic}</small>:<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>}
 <h1>{title}</h1>
 {item.date!=='0001-01-01'&&<small><time datetime={item.date}>{item.date}</time> {item.Content&&!item.legacy?'':' · Архив'}</small>}
@@ -212,6 +234,7 @@ header nav a[href="/book/"] i,.personal nav a[href="/book/"] i{color:#805b39}
 footer a[href="/book/"] i,.chapter article a[href="/book/"] i{color:inherit}
 .stats-panel label{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
 .stats-panel input{width:20px;height:20px;margin:2px 0;flex:none;accent-color:#465360}
+.privacy h1{font-size:clamp(23px,6.6vw,48px);hyphens:auto}
 .stats-choice{margin:24px auto;text-align:center}
 .stats-choice button,.stats-panel button{cursor:pointer;background:transparent;color:inherit;font:14px system-ui;padding:10px;text-decoration:underline}
 .stats-choice button{border:0}
@@ -221,9 +244,9 @@ footer a[href="/book/"] i,.chapter article a[href="/book/"] i{color:inherit}
 .stats-panel button{flex:1;border:1px solid #465360;border-radius:8px;text-decoration:none}
 .stats-panel button:hover{background:#f0efea}
 </style>
-<div class="stats-choice" hidden><button type="button" aria-controls="stats-panel">Настроить аналитику</button></div>
+<div class="stats-choice"><a style="font:14px system-ui;text-decoration:underline" href="/privacy/">Конфиденциальность</a> <button type="button" hidden aria-controls="stats-panel">Настроить аналитику</button></div>
 <div class="stats-panel" id="stats-panel" hidden role="region" aria-label="Аналитика сайта">
-<p>Разрешить аналитику? Google Analytics и Яндекс Метрика могут использовать cookie и получать сведения о посещённых страницах и нажатиях на ссылки. Решение можно изменить внизу страницы.</p>
+<p>Разрешить аналитику? Google Analytics и Яндекс Метрика могут использовать cookie и получать сведения о посещённых страницах и нажатиях на ссылки. Решение можно изменить внизу страницы. <a style="text-decoration:underline" href="/privacy/" target="_blank" rel="noopener">Политика конфиденциальности</a></p>
 <label><input id="record-visit" class="ym-disable-keys" type="checkbox"/>Также разрешить Вебвизору Яндекса записывать действия на странице, включая прокрутку, движения указателя и нажатия. Текст в полях поиска скрыт.</label>
 <div><button type="button" id="no-stats">Отказаться</button><button type="button" id="yes-stats">Разрешить</button></div>
 </div>
@@ -268,15 +291,14 @@ footer a[href="/book/"] i,.chapter article a[href="/book/"] i{color:inherit}
   choice=value
   if(value!=='no')enable(value==='replay')
  }
- settings.hidden=false
+ settings.querySelector('button').hidden=false
  settings.querySelector('button').onclick=()=>{record.checked=choice==='replay';panel.hidden=false;panel.querySelector('button').focus()}
  panel.querySelector('#yes-stats').onclick=()=>choose(record.checked?'replay':'yes')
  panel.querySelector('#no-stats').onclick=()=>choose('no')
  record.checked=choice==='replay'
  if(choice==='yes'||choice==='replay')enable(record.checked)
- else if(choice!=='no')panel.hidden=false
+ else if(choice!=='no' && location.pathname!=='/privacy/')panel.hidden=false
  window.addEventListener('storage',e=>{if(e.key===key||!e.key)location.reload()})
 }
 </script>
 </body></html>
-

@@ -90,3 +90,33 @@ for(const [old,key] of Object.entries(legacy)){
  await mkdir(path.join(root,old),{recursive:true})
  await writeFile(path.join(root,old,'index.html'),'<!doctype html><html lang="ru"><meta charset="utf-8"><title>'+xml(page.name)+'</title><link rel="canonical" href="'+dest+'"><meta http-equiv="refresh" content="0;url='+dest+'"><a href="'+dest+'">'+xml(page.name)+'</a></html>')
 }
+
+ // Static social cards use only published page titles, never uploaded clinical images.
+const draw=(w,h,body)=>sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`))
+const mark='<rect width="96" height="96" rx="20" fill="#354253"/><path d="M25 14H76V26L39 69H76V82H20V70L58 27H25Z" fill="#fffaf0"/><circle cx="72" cy="50" r="7" fill="#f3d9b4"/>'
+for(const [file,size] of [['favicon.png',96],['apple-touch-icon.png',180]]){
+ await draw(96,96,mark).resize(size).png().toFile(path.join(root,file))
+}
+for(const page of pages){
+ const target=path.join(root,decodeURIComponent(new URL(page.url).pathname))
+ const book=(await readFile(path.join(target,'index.html'),'utf8')).includes('<body class="book ')
+ const ink=book?'#302620':'#fffaf0',accent=book?'#902e2c':'#f3d9b4'
+ const text=(x,y,n,value,color=ink,font='DejaVu Serif')=>`<text x="${x}" y="${y}" font-family="${font}" font-size="${n}" fill="${color}">${xml(value)}</text>`
+ const name=page.name.trim()
+ const lines=['']
+ for(const word of name.split(/\s+/)){
+  const i=lines.length-1
+  if(lines[i] && (lines[i].length+word.length>29 || (page.url===site+'/' && word==='Заборовский')))lines.push(word)
+  else lines[i]+=(lines[i]?' ':'')+word
+ }
+ if(lines.length>5){lines.length=5;lines[4]+='…'}
+ let size=Math.min(82,Math.floor(310/lines.length),Math.floor(1480/Math.max(...lines.map(l=>l.length))))
+ const title=page.url===site+'/book/'?'<text x="76" y="350" font-family="DejaVu Serif" font-size="98" fill="#302620">Open <tspan font-style="italic" fill="#902e2c">Spine</tspan> Book</text>':lines.map((l,i)=>text(76,335+(i-(lines.length-1)/2)*size*1.16,size,l)).join('')
+ const body=`<defs><linearGradient id="slate" x2="1" y2="0.5"><stop stop-color="#596c7a"/><stop offset="1" stop-color="#354253"/></linearGradient></defs>
+ <rect width="1200" height="630" fill="${book?'#faf6ed':'url(#slate)'}"/>
+ ${text(80,87,30,book && page.url!==site+'/book/'?'OPEN SPINE BOOK':'ХИРУРГИЯ ПОЗВОНОЧНИКА',accent,'DejaVu Sans')}
+ <path d="M80 119H1120 M80 125H1120 M80 514H1120" stroke="${accent}" stroke-width="2"/>
+ ${title}${text(80,576,31,page.url===site+'/'?'Травматолог-ортопед, нейрохирург':'Никита Сергеевич Заборовский')}
+ ${text(836,575,24,'zaborovskii.github.io',accent,'DejaVu Sans')}`
+ await draw(1200,630,body).png().toFile(path.join(target,'share.png'))
+}
