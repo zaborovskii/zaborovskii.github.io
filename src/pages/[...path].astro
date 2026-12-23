@@ -138,12 +138,12 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 </style>
 </head>
 <body class:list={{book:isBook,edition:isBook&&!item,chapter:!!topic}}>
-<main>{!path?(<div class="personal"><nav><a href="/authors/admin/">О враче</a><a href="/post/">Заметки</a><a href="/patients/">Пациентам</a><a href="/book/">Open Spine Book</a></nav>
+<main>{!path?(<div class="personal"><nav><a href="/authors/admin/">О враче</a><a href="/post/">Заметки</a><a href="/patients/">Пациентам</a><a href="/book/">Open <i>Spine</i> Book</a></nav>
 <div class="intro">{settings.photo&&<img src={settings.photo} alt=""/>}<div><small>{sections.home}</small><h1>{settings.name.split(' ').slice(0,-1).join(' ')}<br/>{settings.name.split(' ').at(-1)}</h1><div class="specialty">{settings.specialty}</div></div></div>
 <div class="columns"><div><h2>Последние заметки</h2>{groups['Последние записи'].slice(0,3).map(x=><a class="story" href={x.path}>{x.title}</a>)}<a class="more" href="/post/">Все заметки →</a></div>
 <div class="patient"><h2>Пациентам</h2><a href="/post/5-questions-to-answer-before-surgery/">Что спросить у хирурга перед операцией?</a><a href="/post/mri/">Что показывает МРТ?</a><a href="/post/scoliosis-faq/">Что важно знать о сколиозе?</a><a class="more" href="/patients/">Все материалы →</a></div></div>
 <Appointment/><a class="more" href="/index.xml">Подписаться на заметки по RSS</a><div class="end"><a href="/book/">Open <i>Spine</i> Book →</a><p>Работаю над открытым учебником по хирургии позвоночника. Пока здесь собраны материалы из заметок.</p></div></div>):<>
-{isBook?<header><a href="/">{settings.name}</a><a href="/post/">Заметки</a></header>:<header><a class="brand" href="/">{settings.name.split(' ')[0]} {settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{label}</a>)}</nav></header>}
+{isBook?<header><a href="/">{settings.name}</a><a href="/post/">Заметки</a></header>:<header><a class="brand" href="/">{settings.name.split(' ')[0]} {settings.name.split(' ').at(-1)}</a><nav>{[['authors/admin','О враче'],['patients','Пациентам'],['post','Заметки'],[book,'Open Spine Book']].map(([p,label])=><a aria-current={path===p?'page':undefined} href={'/'+p+'/'}>{p===book?<>Open <i>Spine</i> Book</>:label}</a>)}</nav></header>}
 {topic&&<div class="mast"><a href="/book/">Open <i>Spine</i> Book</a><a class="back" href="/book/">Оглавление</a></div>}
 {item?<article>
 {topic?<small>{topic}</small>:<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>}
@@ -156,7 +156,7 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 {settings.profiles&&<nav aria-label="Научные профили">{settings.profiles.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('https://')).map(url=><a href={url}>{url.includes('orcid.org')?'ORCID':url.includes('scholar.google')?'Google Scholar':url.includes('pubmed.ncbi')?'PubMed':url}</a>)}</nav>}
 <Appointment/>
 </>:Content?<Content/>:<><div set:html={item.body}/><a class="back" href={'https://github.com/zaborovskii/zaborovskii.github.io/blob/master'+item.path+'index.html'}>Исходный HTML на GitHub →</a></>}
-{topic&&<p><a href="/book/">← К оглавлению Open Spine Book</a></p>}
+{topic&&<p><a href="/book/">← К оглавлению Open <i>Spine</i> Book</a></p>}
 </article>:<>
 <section class:list={{profile:!path}}>
 <div><small>{isBook?'Хирургия позвоночника  /  Для коллег':!path?sections.home:settings.name}</small>
@@ -169,12 +169,12 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 
 </section>
 {path==='patients'&&<Appointment/>}
-{!path?<div class="guide"><h2>Частые вопросы</h2>{[['mri','Что покажет МРТ?'],['5-questions-to-answer-before-surgery','Что спросить до операции?'],['scoliosis-faq','Что важно знать о сколиозе?']].map(([id,t])=><a href={'/post/'+id+'/'}>{t}<span>→</span></a>)}</div>:<input type="search" placeholder="Поиск по названию или разделу" aria-label="Поиск по названию или разделу"/>}
+{!path?<div class="guide"><h2>Частые вопросы</h2>{[['mri','Что покажет МРТ?'],['5-questions-to-answer-before-surgery','Что спросить до операции?'],['scoliosis-faq','Что важно знать о сколиозе?']].map(([id,t])=><a href={'/post/'+id+'/'}>{t}<span>→</span></a>)}</div>:<input class="ym-disable-keys ym-hide-content" type="search" placeholder="Поиск по названию или разделу" aria-label="Поиск по названию или разделу"/>}
 {Object.entries(groups).filter(([k,v])=>v.length).map(([k,v])=><div class="group">{k&&<h2>{k}</h2>}{v.map(x=><a class="entry" href={x.path}>{!path&&x.cover&&<img class="thumb" src={x.cover} alt=""/>}<small>{x.date.slice(0,4)}</small><b>{x.title}</b><span>→</span></a>)}</div>)}
 <p id="empty" hidden>Нет совпадений. Попробуйте другое слово.</p>
 {!path&&<a class="btn" href="/post/">Все записи →</a>}
 </>}
-<footer><a href="/index.xml">RSS</a> · <a href="/">{settings.name}</a> · <a href="/project/">Материалы</a> · <a href="/book/">Open Spine Book</a></footer></>}</main>
+<footer><a href="/index.xml">RSS</a> · <a href="/">{settings.name}</a> · <a href="/project/">Материалы</a> · <a href="/book/">Open <i>Spine</i> Book</a></footer></>}</main>
 <script is:inline>
 document.querySelector('input[type=search]')?.addEventListener('input',e=>{
  let count=0
@@ -208,6 +208,10 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
 }
 </script>
 <style is:global>
+header nav a[href="/book/"] i,.personal nav a[href="/book/"] i{color:#805b39}
+footer a[href="/book/"] i,.chapter article a[href="/book/"] i{color:inherit}
+.stats-panel label{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.stats-panel input{width:20px;height:20px;margin:2px 0;flex:none;accent-color:#465360}
 .stats-choice{margin:24px auto;text-align:center}
 .stats-choice button,.stats-panel button{cursor:pointer;background:transparent;color:inherit;font:14px system-ui;padding:10px;text-decoration:underline}
 .stats-choice button{border:0}
@@ -220,13 +224,15 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
 <div class="stats-choice" hidden><button type="button" aria-controls="stats-panel">Настроить аналитику</button></div>
 <div class="stats-panel" id="stats-panel" hidden role="region" aria-label="Аналитика сайта">
 <p>Разрешить аналитику? Google Analytics и Яндекс Метрика могут использовать cookie и получать сведения о посещённых страницах и нажатиях на ссылки. Решение можно изменить внизу страницы.</p>
+<label><input id="record-visit" class="ym-disable-keys" type="checkbox"/>Также разрешить Вебвизору Яндекса записывать действия на странице, включая прокрутку, движения указателя и нажатия. Текст в полях поиска скрыт.</label>
 <div><button type="button" id="no-stats">Отказаться</button><button type="button" id="yes-stats">Разрешить</button></div>
 </div>
 <script is:inline>
 {
- const key='analytics-choice-v2',panel=document.querySelector('#stats-panel'),settings=document.querySelector('.stats-choice')
+ const key='analytics-choice-v3',panel=document.querySelector('#stats-panel'),settings=document.querySelector('.stats-choice')
+ const record=panel.querySelector('#record-visit')
  let enabled=false,choice
- try{choice=localStorage.getItem(key) || (localStorage.getItem("analytics-choice-v1")==="no"?"no":null)}catch{}
+ try{choice=localStorage.getItem(key) || ((localStorage.getItem('analytics-choice-v2')||localStorage.getItem('analytics-choice-v1'))==='no'?"no":null)}catch{}
  function loadScript(src){
   const script=document.createElement('script')
   script.src=src
@@ -234,7 +240,7 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
   script.referrerPolicy='origin'
   document.head.appendChild(script)
  }
- function enable(){
+ function enable(replay){
   if(enabled)return
   enabled=true
   window.dataLayer=window.dataLayer||[]
@@ -245,7 +251,7 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
   loadScript('https://www.googletagmanager.com/gtm.js?id=GTM-TRVWRCP')
   window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)}
   window.ym.l=Date.now()
-  window.ym(50002336,'init',{webvisor:false,clickmap:false,trackLinks:false,accurateTrackBounce:true,defer:true})
+  window.ym(50002336,'init',{webvisor:replay,clickmap:false,trackLinks:false,accurateTrackBounce:true,defer:true})
   loadScript('https://mc.yandex.ru/metrika/tag.js')
   window.ym(50002336,'hit',location.origin+location.pathname,{referer:document.referrer.split(/[?#]/)[0]})
   document.addEventListener('click',e=>{
@@ -258,14 +264,16 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
  function choose(value){
   try{localStorage.setItem(key,value)}catch{}
   panel.hidden=true
-  if(value==='yes')enable()
-  else if(enabled)location.reload()
+  if(enabled && choice!==value){location.reload();return}
+  choice=value
+  if(value!=='no')enable(value==='replay')
  }
  settings.hidden=false
- settings.querySelector('button').onclick=()=>{panel.hidden=false;panel.querySelector('button').focus()}
- panel.querySelector('#yes-stats').onclick=()=>choose('yes')
+ settings.querySelector('button').onclick=()=>{record.checked=choice==='replay';panel.hidden=false;panel.querySelector('button').focus()}
+ panel.querySelector('#yes-stats').onclick=()=>choose(record.checked?'replay':'yes')
  panel.querySelector('#no-stats').onclick=()=>choose('no')
- if(choice==='yes')enable()
+ record.checked=choice==='replay'
+ if(choice==='yes'||choice==='replay')enable(record.checked)
  else if(choice!=='no')panel.hidden=false
  window.addEventListener('storage',e=>{if(e.key===key||!e.key)location.reload()})
 }
