@@ -93,9 +93,9 @@ for(const [old,key] of Object.entries(legacy)){
 
  // Static social cards use only published page titles, never uploaded clinical images.
 const draw=(w,h,body)=>sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`))
-const mark='<rect width="96" height="96" rx="20" fill="#354253"/><path d="M25 14H76V26L39 69H76V82H20V70L58 27H25Z" fill="#fffaf0"/><circle cx="72" cy="50" r="7" fill="#f3d9b4"/>'
+const mark='<rect width="96" height="96" rx="20" fill="#354253"/><path fill="#fffaf0" transform="translate(55 20) rotate(13) scale(0.88 1)" d="M-20 -7 Q-21 -12 -15 -10 Q0 -6 15 -10 Q21 -12 20 -7 Q18 0 21 7 Q22 12 16 10 Q0 7 -16 10 Q-22 12 -21 7 Q-18 0 -20 -7Z"/><path fill="#e1a171" transform="translate(42 47) rotate(5) scale(0.96 1)" d="M-20 -7 Q-21 -12 -15 -10 Q0 -6 15 -10 Q21 -12 20 -7 Q18 0 21 7 Q22 12 16 10 Q0 7 -16 10 Q-22 12 -21 7 Q-18 0 -20 -7Z"/><path fill="#fffaf0" transform="translate(38 75) rotate(-9) scale(1.08 1)" d="M-20 -7 Q-21 -12 -15 -10 Q0 -6 15 -10 Q21 -12 20 -7 Q18 0 21 7 Q22 12 16 10 Q0 7 -16 10 Q-22 12 -21 7 Q-18 0 -20 -7Z"/>'
 for(const [file,size] of [['favicon.png',96],['apple-touch-icon.png',180]]){
- await draw(96,96,mark).resize(size).png().toFile(path.join(root,file))
+ await draw(384,384,`<g transform="scale(4)">${mark}</g>`).resize(size).png().toFile(path.join(root,file))
 }
 for(const page of pages){
  const target=path.join(root,decodeURIComponent(new URL(page.url).pathname))
