@@ -207,5 +207,65 @@ document.querySelector('input[type=search]')?.addEventListener('input',e=>{
  }
 }
 </script>
+<style is:global>
+.stats-choice{margin:24px auto;text-align:center}
+.stats-choice button,.stats-panel button{cursor:pointer;background:transparent;color:inherit;font:14px system-ui;padding:10px;text-decoration:underline}
+.stats-choice button{border:0}
+.stats-panel{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,560px);z-index:20;background:#fff;color:#30363b;border:1px solid #dddad3;border-radius:12px;padding:16px;box-shadow:0 3px 20px #0002;font:15px/1.45 system-ui;max-height:85vh;overflow:auto}
+.stats-panel p{margin:0 0 12px}
+.stats-panel div{display:flex;gap:8px}
+.stats-panel button{flex:1;border:1px solid #465360;border-radius:8px;text-decoration:none}
+.stats-panel button:hover{background:#f0efea}
+</style>
+<div class="stats-choice" hidden><button type="button" aria-controls="stats-panel">Настроить аналитику</button></div>
+<div class="stats-panel" id="stats-panel" hidden role="region" aria-label="Аналитика сайта">
+<p>Разрешить аналитику? Google Tag Manager и Яндекс Метрика могут использовать cookie и получать сведения о посещённых страницах и нажатиях на ссылки. Решение можно изменить внизу страницы.</p>
+<div><button type="button" id="no-stats">Отказаться</button><button type="button" id="yes-stats">Разрешить</button></div>
+</div>
+<script is:inline>
+{
+ const key='analytics-choice-v1',panel=document.querySelector('#stats-panel'),settings=document.querySelector('.stats-choice')
+ let enabled=false,choice
+ try{choice=localStorage.getItem(key)}catch{}
+ function loadScript(src){
+  const script=document.createElement('script')
+  script.src=src
+  script.async=true
+  script.referrerPolicy='origin'
+  document.head.appendChild(script)
+ }
+ function enable(){
+  if(enabled)return
+  enabled=true
+  window.dataLayer=window.dataLayer||[]
+  window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'})
+  loadScript('https://www.googletagmanager.com/gtm.js?id=GTM-TRVWRCP')
+  window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)}
+  window.ym.l=Date.now()
+  window.ym(50002336,'init',{webvisor:false,clickmap:false,trackLinks:false,accurateTrackBounce:true,defer:true})
+  loadScript('https://mc.yandex.ru/metrika/tag.js')
+  window.ym(50002336,'hit',location.origin+location.pathname,{referer:document.referrer.split(/[?#]/)[0]})
+  document.addEventListener('click',e=>{
+   const a=e.target.closest('a')
+   if(!a)return
+   const goal=a.protocol==='tel:'?'phone_click':a.hostname==='rniito.ru'&&a.pathname.includes('konsuljtativniy_priem')?'appointment_click':null
+   if(goal){window.ym(50002336,'reachGoal',goal);window.dataLayer.push({event:goal})}
+  })
+ }
+ function choose(value){
+  try{localStorage.setItem(key,value)}catch{}
+  panel.hidden=true
+  if(value==='yes')enable()
+  else if(enabled)location.reload()
+ }
+ settings.hidden=false
+ settings.querySelector('button').onclick=()=>{panel.hidden=false;panel.querySelector('button').focus()}
+ panel.querySelector('#yes-stats').onclick=()=>choose('yes')
+ panel.querySelector('#no-stats').onclick=()=>choose('no')
+ if(choice==='yes')enable()
+ else if(choice!=='no')panel.hidden=false
+ window.addEventListener('storage',e=>{if(e.key===key||!e.key)location.reload()})
+}
+</script>
 </body></html>
 
