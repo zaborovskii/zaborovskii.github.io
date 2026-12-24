@@ -34,6 +34,29 @@ content:
         options:
           extensions: [jpg, jpeg, png, webp]
           rename: random
+  - name: book
+    label: Open Spine Book
+    type: collection
+    path: src/book
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    operations: {rename: false, delete: false}
+    fields:
+      - {name: title, label: Заголовок, type: string, required: true}
+      - name: section
+        label: Раздел
+        type: select
+        required: true
+        options:
+          values: [Дегенеративные заболевания, Деформации, Опухоли позвоночника, Техника операций, Оценка спондилодеза, Функциональная оценка, Техники и диагностика]
+      - {name: order, label: Порядок в разделе, type: number, description: "Можно оставить пустым. Меньшие числа идут первыми."}
+      - {name: published, label: Показывать на сайте, type: boolean, default: false, description: "Даже скрытый материал и изображения доступны в публичном репозитории GitHub."}
+      - name: body
+        label: Текст и изображения
+        type: rich-text
+        required: true
+        options:
+          extensions: [jpg, jpeg, png, webp]
+          rename: random
   - name: sections
     type: file
     label: Страницы

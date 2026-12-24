@@ -14,8 +14,14 @@ export function getStaticPaths(){
  const patient=m.file.includes('/patients/')
  return {...m.frontmatter,kind:patient?'patients':'post',date:String(m.frontmatter.date||slug).slice(0,10),path:'/read/'+(patient?'p-':'')+slug+'/',slug,Content:m.Content}
  })
+ const chapters=Object.values(import.meta.glob('../book/*.md',{eager:true}))
+  .filter(m=>m.frontmatter.published===true)
+  .map(m=>{
+   const slug=m.file.split('/').pop().slice(0,-3)
+   return {...m.frontmatter,kind:'book',date:slug.slice(0,10),path:'/book/'+slug+'/',slug,Content:m.Content}
+  })
  const posts=entries
- const all=[...fresh,...archive.map(x=>{
+ const all=[...chapters,...fresh,...archive.map(x=>{
  const m=x.path.startsWith('/post/') && posts['../entries/'+x.slug+'.md']
  if(x.slug==='admin') return {...x,title:settings.name,cover:settings.photo}
  if(m) return {...x,title:m.frontmatter.title,Content:m.Content,legacy:true}
@@ -27,15 +33,24 @@ const {path,all,item}=Astro.props
 const book='book'
 const titles={privacy:'Политика конфиденциальности','':settings.name,post:'Заметки',patients:'Пациентам',talk:'Выступления',project:'Материалы',[book]:'Open Spine Book'}
 const title=item?.title||titles[path]
-const pick=s=>s.split(' ').map(id=>all.find(x=>x.slug===id))
+const pick=s=>s.split(' ').map(id=>all.find(x=>x.kind!=='book'&&x.slug===id))
 const topics={
-'Главы':all.filter(x=>x.kind==='book'),
+'Дегенеративные заболевания':[],
 'Деформации':pick('srs-schwab-classification aebi-classification'),
 'Опухоли позвоночника':pick('sins-scale enneking tokuhashi tomita-prognosis who-bone-tumors'),
+'Техника операций':[],
 'Оценка спондилодеза':pick('tan brantigan-steffee'),
 'Функциональная оценка':pick('ecog-scale karnofsky-status muscular-strenght'),
 'Техники и диагностика':pick('spinal-endoscopy-classification modic-changes')
 }
+const rank=x=>x.order==null||x.order===''?Infinity:Number(x.order)
+const chapters=all.filter(x=>x.kind==='book').sort((a,b)=>a.title.localeCompare(b.title,'ru'))
+for(const chapter of chapters){
+ const key=chapter.section||'Главы'
+ if(!Object.hasOwn(topics,key)) topics[key]=[]
+ topics[key].push(chapter)
+}
+for(const group of Object.values(topics)) group.sort((a,b)=>rank(a)-rank(b))
 const topic=Object.keys(topics).find(key=>item && topics[key].includes(item))
 const isBook=path===book||Boolean(topic)
 const groups=isBook?topics:path==='patients'?{
@@ -64,18 +79,18 @@ const labels={privacy:'Какие данные обрабатывают сайт
 }
 const raw=Content ? await ContentRaw(item.slug,item.kind) : item?.body
 function ContentRaw(slug,kind){
- const files=import.meta.glob(['../entries/*.md','../patients/*.md'],{query:'?raw',import:'default'})
- return files['../'+(kind==='patients'?'patients':'entries')+'/'+slug+'.md']?.()
+ const files=import.meta.glob(['../entries/*.md','../patients/*.md','../book/*.md'],{query:'?raw',import:'default'})
+ return files['../'+(kind==='book'?'book':kind==='patients'?'patients':'entries')+'/'+slug+'.md']?.()
 }
 const clean=String(labels[path]||raw||title).replace(/^---[\s\S]*?\n---\s*/,'').replace(/<[^>]*>|!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*_]/g,'').replace(/\s+/g,' ').trim()||title
 const description=clean.length>165?clean.slice(0,162).replace(/\s+\S*$/,'')+'…':clean
 const fullTitle=path==='authors/admin'?settings.name+' — о враче':path&&path!=='authors/admin'?title+' — '+settings.name:title+' — хирургия позвоночника'
 const preview=canonical+'share.png'
-const parent=item?.kind==='patients'?'patients':item?.kind==='post'?'post':path.split('/')[0]
+const parent=topic?'book':item?.kind==='patients'?'patients':item?.kind==='post'?'post':path.split('/')[0]
 const trail=[['Главная','/'],...(item&&titles[parent]?[[titles[parent],'/'+parent+'/']]:[]),[title,Astro.url.pathname]]
 const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:trail.map(([name,url],i)=>({'@type':'ListItem',position:i+1,name,item:site+url}))}
 const patientPage=parent==='patients'||'5-questions-to-answer-before-surgery russian-spine-forms scoliosis-faq ct mri x-ray pet biopsy spinal-fusion vertebroplasty types-of-decompression-surgery rfd'.split(' ').includes(item?.slug)
-const data={'@context':'https://schema.org','@type':path==='privacy'?'WebPage':isArticle?(patientPage?'MedicalWebPage':item.kind==='post'?'BlogPosting':'Article'):path==='authors/admin'?'ProfilePage':path?'CollectionPage':'WebSite',url:canonical,name:title,description,inLanguage:'ru',image:preview,...(isArticle?{headline:title,author,datePublished:item.date,...(patientPage?{}:{mainEntityOfPage:canonical})}:path==='authors/admin'?{mainEntity:author}:{})}
+const data={'@context':'https://schema.org','@type':path==='privacy'?'WebPage':isArticle?(patientPage?'MedicalWebPage':!topic&&item.kind==='post'?'BlogPosting':'Article'):path==='authors/admin'?'ProfilePage':path?'CollectionPage':'WebSite',url:canonical,name:title,description,inLanguage:'ru',image:preview,...(isArticle?{headline:title,author,datePublished:item.date,...(patientPage?{}:{mainEntityOfPage:canonical})}:path==='authors/admin'?{mainEntity:author}:{})}
 
 ---
 <!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{fullTitle}</title>
