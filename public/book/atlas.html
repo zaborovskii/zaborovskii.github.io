@@ -175,4 +175,28 @@ for(let id of ['fr','sg']){
  for(let k=lo+1;k<=hi;k++)if(Math.abs(H[k]-z)<Math.abs(H[i]-z))i=k
  select(i)}}
 openScene();window.addEventListener('hashchange',openScene)
-})();</script></html>
+})();</script><script>
+if(window.frameElement && new URLSearchParams(location.search).has('inline')){
+ const style=document.createElement('style')
+ style.textContent='body{margin:0;padding:0;background:#faf6ed;display:flow-root}header,h1{display:none}nav{position:static;background:transparent}main{display:block}main article{margin:0}article svg,#ax{height:360px}#tools{display:flex;flex-wrap:wrap;gap:5px}button,select{max-width:100%;min-height:36px}#views{display:flex;gap:3px;flex-wrap:wrap}#views button{flex:1;padding:8px 4px}#views [aria-pressed=true]{background:#902e2c;color:white}details{overflow-wrap:anywhere}input[type=range]{max-width:100%}'
+ document.head.append(style)
+ document.querySelector('#layers').open=false
+ const tools=document.createElement('details')
+ tools.innerHTML='<summary>Связки и корешки</summary>'
+ const panel=document.querySelector('#tools')
+ panel.before(tools);tools.append(panel)
+ const views=document.createElement('div')
+ views.id='views'
+ document.querySelector('main').before(views)
+ const articles=[...document.querySelectorAll('main article')]
+ for(const [i,name] of ['Обзор','Сагиттальный','Аксиальный'].entries()){
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>articles.forEach((a,k)=>{a.hidden=i!==k;views.children[k].setAttribute('aria-pressed',String(i===k))})
+  views.append(b)
+ }
+ views.children[1].click()
+ new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height)+2+'px'}).observe(document.body)
+}
+</script>
+</html>

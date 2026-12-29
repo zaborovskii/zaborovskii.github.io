@@ -138,8 +138,12 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 .edition .entry{padding:14px 0}
 .edition .entry b{font:normal clamp(18px,2.2vw,23px)/1.32 Georgia,serif}
 .chapter article{max-width:720px;overflow-wrap:anywhere}
-.chapter .atlas-links{background:#faf6ed;border-left:3px solid var(--wine);padding:16px 20px;margin:20px 0;font:16px/1.6 system-ui}
-.atlas-links div{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+.chapter .atlas-inline{display:block;background:#faf6ed;margin:20px 0;padding:12px;font:15px/1.5 system-ui}
+.atlas-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.atlas-inline iframe{display:block;width:100%;height:710px;border:0;margin:10px 0}
+.atlas-inline summary{cursor:pointer}
+.chapter article img[src^="/plates/"]{width:100%;height:auto;max-height:490px;object-fit:contain;margin:24px auto 0}
+.chapter article p:has(>img[src^="/plates/"])+p{font:16px/1.5 system-ui;color:#47596b;border-bottom:1px solid var(--rule);padding-bottom:18px}
 .chapter .toc{font:16px/1.5 system-ui;border-bottom:1px solid var(--rule);padding:10px 0}
 .toc summary{cursor:pointer;color:var(--wine)}
 .toc li{margin:8px 0}
@@ -157,6 +161,8 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 .chapter dialog::backdrop{background:#191615cc}
 .chapter dialog div{overflow:auto;max-height:80vh}
 .chapter dialog img{display:block;max-width:100%;max-height:78vh;margin:auto}
+.chapter dialog:has(img[src*="/plates/"]){width:min(96vw,1000px)}
+.chapter dialog img[src*="/plates/"]:not(.large){width:100%;object-fit:contain}
 .chapter dialog img.large{width:180vw;max-width:none;max-height:none}
 .chapter dialog button{padding:10px;background:white;border:1px solid var(--rule);color:var(--wine);font:15px system-ui}
 @media(max-width:600px){
@@ -193,10 +199,14 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 {topic?<small>{topic}</small>:<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>}
 <h1>{title}</h1>
 {item.date!=='0001-01-01'&&<small><time datetime={item.date}>{item.date}</time> {item.Content&&!item.legacy?'':' · Архив'}</small>}
-{path==='book/anatomy'&&<div class="atlas-links">
-<strong><a href="/book/atlas.html#full">Открыть интерактивный атлас C0–S1 →</a></strong>
-<div>{[['neck','Шейный'],['thoracic','Грудной'],['lumbar','Поясничный']].map(([key,label])=><a href={'/book/atlas.html#'+key}>{label}</a>)}</div></div>}
 {item.headings?.length>2&&<details class="toc"><summary>Содержание главы</summary><ol>{item.headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
+{path==='book/anatomy'&&<div class="atlas-inline" id="atlas">
+<div class="atlas-head"><strong>Интерактивный атлас C0–S1</strong><a href="/book/atlas.html#full" target="_blank" rel="noopener">В отдельной вкладке</a></div>
+<iframe title="Анатомия позвоночника — интерактивные срезы" src="/book/atlas.html?inline=1#lumbar"></iframe>
+<details><summary>О рисунках и источниках</summary>
+<p>Рисунки 1–10 получены из модели OSB 1.0 RC1. На аксиальных срезах правая сторона пациента слева, передняя часть вверху. Уровни ориентировочные. Оболочки, нервные структуры и связки показаны схематично.</p>
+<p><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">BodyParts3D</a> © The Database Center for Life Science · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> — Gauthier Kervyn и соавторы, Kousaku Okubo. Адаптация моделей и срезы OSB · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></details>
+</div>}
 {item.cover&&<img class="cover" src={item.cover} alt=""/>}
 {path==='authors/admin'?<>
 <About/>
