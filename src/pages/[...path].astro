@@ -18,7 +18,7 @@ export function getStaticPaths(){
   .filter(m=>m.frontmatter.published===true)
   .map(m=>{
    const slug=m.file.split('/').pop().slice(0,-3)
-   return {...m.frontmatter,kind:'book',date:slug.slice(0,10),path:'/book/'+slug+'/',slug,Content:m.Content}
+   return {...m.frontmatter,kind:'book',date:slug.slice(0,10),headings:m.getHeadings().filter(h=>h.depth===2),path:'/book/'+(slug==='2026-12-29-000000'?'anatomy':slug)+'/',slug,Content:m.Content}
   })
  const posts=entries
  const all=[...chapters,...fresh,...archive.map(x=>{
@@ -35,6 +35,7 @@ const titles={privacy:'Политика конфиденциальности',''
 const title=item?.title||titles[path]
 const pick=s=>s.split(' ').map(id=>all.find(x=>x.kind!=='book'&&x.slug===id))
 const topics={
+'Нормальная анатомия':[],
 'Дегенеративные заболевания':[],
 'Деформации':pick('srs-schwab-classification aebi-classification'),
 'Опухоли позвоночника':pick('sins-scale enneking tokuhashi tomita-prognosis who-bone-tumors'),
@@ -136,7 +137,13 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 .edition .entry,.book footer{border-color:var(--rule)}
 .edition .entry{padding:14px 0}
 .edition .entry b{font:normal clamp(18px,2.2vw,23px)/1.32 Georgia,serif}
-.chapter article{max-width:720px}
+.chapter article{max-width:720px;overflow-wrap:anywhere}
+.chapter .atlas-links{background:#faf6ed;border-left:3px solid var(--wine);padding:16px 20px;margin:20px 0;font:16px/1.6 system-ui}
+.atlas-links div{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+.chapter .toc{font:16px/1.5 system-ui;border-bottom:1px solid var(--rule);padding:10px 0}
+.toc summary{cursor:pointer;color:var(--wine)}
+.toc li{margin:8px 0}
+
 .chapter article h1{line-height:1.1;letter-spacing:-.025em}
 .chapter article a{text-underline-offset:3px}
 .chapter table{border-collapse:collapse;max-width:100%;margin:1.4em 0}
@@ -186,6 +193,10 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 {topic?<small>{topic}</small>:<nav aria-label="Навигация по разделам">{trail.slice(0,-1).map(([name,url])=><a class="back" href={url}>{name}</a>)}</nav>}
 <h1>{title}</h1>
 {item.date!=='0001-01-01'&&<small><time datetime={item.date}>{item.date}</time> {item.Content&&!item.legacy?'':' · Архив'}</small>}
+{path==='book/anatomy'&&<div class="atlas-links">
+<strong><a href="/book/atlas.html#full">Открыть интерактивный атлас C0–S1 →</a></strong>
+<div>{[['neck','Шейный'],['thoracic','Грудной'],['lumbar','Поясничный']].map(([key,label])=><a href={'/book/atlas.html#'+key}>{label}</a>)}</div></div>}
+{item.headings?.length>2&&<details class="toc"><summary>Содержание главы</summary><ol>{item.headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
 {item.cover&&<img class="cover" src={item.cover} alt=""/>}
 {path==='authors/admin'?<>
 <About/>
