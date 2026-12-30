@@ -201,8 +201,8 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 {item.date!=='0001-01-01'&&<small><time datetime={item.date}>{item.date}</time> {item.Content&&!item.legacy?'':' · Архив'}</small>}
 {item.headings?.length>2&&<details class="toc"><summary>Содержание главы</summary><ol>{item.headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
 {path==='book/anatomy'&&<div class="atlas-inline" id="atlas">
-<div class="atlas-head"><strong>Интерактивный атлас C0–S1</strong><a href="/book/atlas.html#full" target="_blank" rel="noopener">В отдельной вкладке</a></div>
-<iframe title="Анатомия позвоночника — интерактивные срезы" src="/book/atlas.html?inline=1#lumbar"></iframe>
+<div class="atlas-head"><strong>Интерактивный атлас C0–S1 · RC3</strong><a href="/book/atlas.html#full" target="_blank" rel="noopener">В отдельной вкладке</a></div>
+<iframe title="Анатомия позвоночника — интерактивные срезы" src="/book/atlas.html?inline=1&v=rc3#lumbar"></iframe>
 <details><summary>О рисунках и источниках</summary>
 <p>Рисунки 1–10 получены из модели OSB 1.0 RC1. На аксиальных срезах правая сторона пациента слева, передняя часть вверху. Уровни ориентировочные. Оболочки, нервные структуры и связки показаны схематично.</p>
 <p><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">BodyParts3D</a> © The Database Center for Life Science · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> — Gauthier Kervyn и соавторы, Kousaku Okubo. Адаптация моделей и срезы OSB · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></details>
