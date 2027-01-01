@@ -1,213 +1,95 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Интерактивный атлас C0–S1 · Open Spine Book</title><link rel="icon" href="/osb-icon.png"><style>
-body{background:#f7f5f0;color:#354454;font:15px Arial;margin:2vw auto;max-width:1290px;padding:0 12px}header,nav,section{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header{justify-content:space-between;font:23px Georgia;padding:12px 0;border-bottom:1px solid #ccc}small{font:13px Arial;color:#74345f}h1{font:30px Georgia;margin:15px 0}main{display:grid;grid-template-columns:1fr 1fr 1.28fr;gap:10px;margin:12px 0}article{background:white;border-radius:10px;border:1px solid #ddd7ce;min-width:0;padding:12px}section{justify-content:space-between;height:44px;font-weight:bold}svg{width:100%;height:min(58vh,610px);display:block}button,select{font:14px Arial;padding:9px;color:inherit;background:white;border:1px solid #ddd;border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:white;background:#74345f}button:hover{border-color:#74345f}input{accent-color:#74345f;vertical-align:middle}input[type=range]{width:100%}footer{font-size:13px;line-height:1.55}p{line-height:1.55}a{color:#74345f}#ax{height:min(44vh,445px)}@media(max-width:800px){main{display:block}article{margin-bottom:10px}svg{height:470px}nav{position:sticky;top:0;background:#f7f5f0;padding:6px 0;z-index:3}}
-h1{font-size:26px}#layers{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}button[aria-pressed=true]{background:#74345f;color:white}#status{color:#74345f;font-size:14px}article svg{touch-action:manipulation}section{height:auto;min-height:44px}select{max-width:100%}@media(max-width:600px){nav{position:static}section{gap:4px}#layers{font-size:14px}article svg{height:400px}}[hidden]{display:none!important}#layers{display:block}fieldset{border:0;padding:4px 0;margin:0;line-height:2}fieldset b{color:#74345f;font-size:13px;margin-right:12px}fieldset label{display:inline-block;margin-right:12px;font-size:14px}summary{cursor:pointer}#status{margin-top:8px}#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#tools>*{font-size:14px}button:disabled{opacity:.55}button{touch-action:manipulation}article{overflow:hidden}#layers summary{font-weight:bold}nav{gap:5px}@media(max-width:620px){h1{font-size:21px}header{font-size:19px}nav button{padding:8px 7px}fieldset label{margin-right:7px}#tools select{max-width:145px}}
-main{display:grid;grid-template-columns:1fr 1fr 1.22fr;gap:8px}
-main article{margin:0;padding:8px}
-main section{min-height:44px;height:auto}
-main footer{overflow-wrap:anywhere}
-main input[type=range]{margin:4px 0}
-@media(max-width:850px){
- main section{font-size:14px;min-height:72px;flex-direction:column;justify-content:center;gap:4px}
- main article svg,main article #ax{height:285px}
- main article button,main article select{padding:7px 4px;font-size:13px}
-}
-@media(max-width:640px){
- main{grid-template-columns:minmax(0,1fr);gap:12px}
- main section{min-height:42px;flex-direction:row;justify-content:space-between}
- main article svg{height:clamp(320px,110vw,450px)}
- main article #ax{height:clamp(235px,86vw,410px)}
- nav{position:static}
-}
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Анатомия позвоночника · Open Spine Book</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:12px;background:#faf6ed;color:#47596b;font:15px/1.35 Arial,sans-serif}
+h1{font:30px Georgia;color:#302620;margin:8px 0 16px}
+nav,.controls,header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button,select{font:inherit;border:1px solid #d5ccbd;border-radius:26px;padding:7px 12px;color:inherit;background:white;min-height:38px;cursor:pointer}
+button[aria-pressed=true]{background:#74345f;color:white;border-color:#74345f}button:hover{border-color:#74345f}button:disabled{opacity:.5}
+input{accent-color:#74345f;min-width:80px;flex:1}
+main{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px}
+main.all{grid-template-columns:1fr 1fr}
+figure{background:white;border:1px solid #e6dfd6;border-radius:14px;padding:9px;margin:0;text-align:center;min-width:0}
+figure button{border:0;font-size:14px;font-weight:bold;padding:4px 6px}
+.picture{position:relative;cursor:crosshair;margin:auto;width:100%;height:clamp(340px,51vh,580px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+img{max-width:100%;max-height:100%;display:block}
+#ax .picture{cursor:zoom-in}
+.line{position:absolute;height:0;border-top:2px dashed #3266b1;width:96%;pointer-events:none}
+[hidden]{display:none!important}
+small{display:block;margin:6px 0;font-size:13px}
+dialog{border:none;border-radius:14px;color:inherit;max-width:95vw;max-height:96vh}dialog img{max-height:78vh;max-width:82vw;margin:auto}dialog::backdrop{background:#191615cc}header{justify-content:space-between}
+.embed h1{display:none}.embed{padding:0}.embed .picture{height:410px}
+@media(max-width:720px){main{grid-template-columns:1fr 1fr}#ax{grid-column:1/-1}.picture,.embed .picture{height:320px}#ax .picture{height:270px}nav button{flex:auto;font-size:14px;padding:6px}figure{padding:5px}figure button{font-size:13px}.controls{gap:4px}.controls input{flex-basis:100%}select{font-size:14px;padding:5px}body{font-size:14px}.controls button{padding:4px 9px}}
 </style>
-<header><a style="color:#302620;text-decoration:none" href="/book/">Open <i style="color:#902e2c">Spine</i> Book</a> <a style="font:16px system-ui;color:#902e2c" href="/book/anatomy/">← К главе</a> <small>АНАТОМИЯ · C0–S1 · 1.0 RC3</small></header>
-<h1 id="title">Анатомия позвоночника</h1><nav><button id="neck">Шейный</button><button id="thor">Грудной</button><button id="lum">Поясничный</button><button id="full">C0–S1</button><select id="lev" aria-label="Уровень"></select><button id="up">↑</button><button id="dn">↓</button><button id="zoom">Увеличить сегмент</button><label><input id="lines" type="checkbox" checked>Плоскости</label></nav><details id="layers" open><summary>Анатомические слои</summary><fieldset><b>Опорные структуры</b><label><input id="c0" type="checkbox" checked> Позвонки и C0</label><label><input id="c1" type="checkbox" checked> Диски</label><label><input id="c2" type="checkbox" > Рёбра</label><label><input id="c3" type="checkbox" > Грудина</label><label><input id="c4" type="checkbox" > Рёберные хрящи</label><label><input id="c8" type="checkbox" > Большие поясничные мышцы</label></fieldset><fieldset><b>Сосуды</b><label><input id="c5" type="checkbox" checked> Позвоночные артерии</label><label><input id="c6" type="checkbox" checked> Аорта</label><label><input id="c9" type="checkbox" checked> Артерии</label><label><input id="c10" type="checkbox" checked> Вены</label></fieldset><fieldset><b>Нервные структуры и оболочки</b><label><input id="c7" type="checkbox" checked> Спинной мозг</label><label><input id="c11" type="checkbox" checked> Дуральный мешок</label><label><input id="c12" type="checkbox" checked> Манжеты</label><label><input id="c19" type="checkbox" > Конский хвост</label></fieldset><fieldset><b>Связки</b><label><input id="c13" type="checkbox" checked> Жёлтые справа</label><label><input id="c14" type="checkbox" checked> Жёлтые слева</label><label><input id="c15" type="checkbox" checked> Передняя продольная</label><label><input id="c16" type="checkbox" checked> Задняя продольная</label><label><input id="c17" type="checkbox" > Межостистые</label><label><input id="c18" type="checkbox" > Надостистая</label></fieldset></details><div id="tools"><button id="lig">Жёлтая связка</button><select id="root" aria-label="Манжета"></select><select id="side" aria-label="Сторона"><option>Справа</option><option>Слева</option></select><button id="go">Показать манжету</button><label id="thicklabel">Корешки <select id="thick"><option value="0">Исходные</option><option value=".62">Толще</option><option value="1.05" selected>Максимальная толщина</option></select></label></div><div id="status">Загрузка модели…</div><main><article><section>Обзор<select id="face" aria-label="Обзор"><option>Спереди</option><option>Сзади</option></select></section><svg id="fr"></svg><footer id="fl"></footer></article><article><section>Сагиттальный <button id="mid">По центру</button></section><svg id="sg"></svg><footer>Спереди слева · <span id="sx"></span><input type="range" min="-155" max="155" step=".5" value="-15" id="x" aria-label="Смещение вправо или влево">R   ·   Смещение плоскости   ·   L</footer></article><article><section>Аксиальный<button id="reset">По уровню</button></section><svg id="ax"></svg><footer>R слева · Спереди вверху<p>Высота относительно уровня <span id="dz"></span><input id="z" type="range" min="-35" max="35" step=".5" value="0" aria-label="Высота"></p>Наклон <span id="deg"></span><input id="tilt" type="range" min="-40" max="45" step="1" value="21" aria-label="Наклон"></footer><button id="savesg">SVG · сагиттальный</button> <button id="saveax">SVG · аксиальный</button></article></main><p>Нажмите на обзорный или сагиттальный рисунок, чтобы выбрать ближайший уровень. Сливовая линия обозначает сагиттальную плоскость. Синий пунктир на сагиттальном срезе показывает наклон аксиального среза. На обзорном виде он отмечает высоту центра. Для подробного разбора включите увеличение сегмента.</p><details><summary>Источники и границы точности</summary><p>Кости, диски, сосуды и мышцы взяты из BodyParts3D. C0 обозначает затылочную кость. Оболочки, манжеты, спинной мозг и связки показаны условно по ориентирам модели. Раздельное отключение жёлтых связок на выбранном уровне демонстрирует их положение. Оно не моделирует объём операции. Спинной мозг и дуральный мешок ограничены полем модели. Ход S1 показан частично. Шейный отдел выше C2 требует отдельной модели мембран и связок. Надостистая связка показана от C7. Выйная связка не включена.</p><p>Конский хвост представлен отдельной упрощённой схемой. Его нижний край обрезан выше крестца. Толщина оранжевых линий условная. Возможны перекрытия и зазоры на границах тканей, особенно при переходе между отделами. Уровни и углы срезов ориентировочные. Для анатомической рецензии, без клинических измерений. МР-ориентиры по атласу Möller и Reif, Spine MRI.pdf.</p><p style="overflow-wrap:anywhere">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html · https://creativecommons.org/licenses/by/4.0/ · Z-Anatomy, Gauthier Kervyn and contributors, Kousaku Okubo, https://github.com/Z-Anatomy/Models-of-human-anatomy · OSB 1.0 RC3, merged and transformed meshes, schematic layers and sections, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/</p></details><script src="./rc3/inflate.js"></script><script>async function unpack(bytes){
-const raw=window.fflate.gunzipSync(new Uint8Array(bytes))
-const a=new Int32Array(raw.buffer,raw.byteOffset,raw.byteLength/4);let p=0,m=[]
-function read(n,r){let out=Array.from({length:n},()=>[]);for(let k=0;k<3;k++){let x=0;for(let i=0;i<n;i++){x+=a[p++];out[i].push(x/r)}}return out}
-while(p<a.length){let v=a[p++],f=a[p++];m.push([read(v,1000),read(f,1)])}
-if(!m.length)throw Error('Ошибка модели');return m}
-;(()=>{const embedded=null;const L=["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "L1", "L2", "L3", "L4", "L5", "S1"],C=[-60, -65, -69, -72, -77, -77, -78, -80, -81, -82, -83, -84, -82, -81, -79, -78, -75, -72, -69, -65, -62, -58, -54, -51, -49, -48, -47, -45, -48, -50, -53, -57, -61, -64, -66, -69, -72, -76, -80, -84, -92, -96, -96, -96, -94, -91, -90, -88, -80, -72, -66],H=[1488, 1480, 1471, 1462, 1453, 1447, 1438, 1430, 1423, 1415, 1407, 1399, 1391, 1383, 1375, 1366, 1357, 1349, 1339, 1329, 1318, 1307, 1296, 1285, 1272, 1260, 1247, 1234, 1220, 1207, 1194, 1181, 1168, 1156, 1142, 1127, 1113, 1099, 1084, 1070, 1056, 1040, 1024, 1008, 991, 974, 958, 942, 926, 909, 891],A=[0, 0, 0, 0, 0, 8, 4, -1, 0, 0, 6, 11, 14, 16, 18, 21, 22, 23, 22, 20, 22, 23, 18, 14, 10, 6, 2, -1, -3, -5, -8, -11, -12, -14, -13, -12, -13, -14, -16, -19, -14, -11, -4, 3, 8, 14, 17, 21, 23, 26, 26],G=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 9, 9, 9, 10, 10, 10, 10, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 11, 7, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 13, 14, 15, 16, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 19],tags=["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "L1", "L2", "L3", "L4", "L5", "S1", "disc-C2-C3", "disc-C3-C4", "disc-C4-C5", "disc-C5-C6", "disc-C6-C7", "disc-C7-T1", "disc-T1-T2", "disc-T2-T3", "disc-T3-T4", "disc-T4-T5", "disc-T5-T6", "disc-T6-T7", "disc-T7-T8", "disc-T8-T9", "disc-T9-T10", "disc-T10-T11", "disc-T11-T12", "disc-T12-L1", "disc-L1-L2", "disc-L2-L3", "disc-L3-L4", "disc-L4-L5", "disc-L5-S1", "rib-1-R", "rib-2-R", "rib-3-R", "rib-4-R", "rib-5-R", "rib-6-R", "rib-7-R", "rib-8-R", "rib-9-R", "rib-10-R", "rib-11-R", "rib-12-R", "rib-1-L", "rib-2-L", "rib-3-L", "rib-4-L", "rib-5-L", "rib-6-L", "rib-7-L", "rib-8-L", "rib-9-L", "rib-10-L", "rib-11-L", "rib-12-L", "manubrium", "sternum", "xiphoid", "cartilage-1-L", "cartilage-2-L", "cartilage-3-L", "cartilage-4-L", "cartilage-5-L", "cartilage-6-L", "cartilage-7-L", "cartilage-1-R", "cartilage-2-R", "cartilage-3-R", "cartilage-4-R", "cartilage-5-R", "cartilage-6-R", "cartilage-7-R", "va-r", "va-l", "aortic-arch", "thoracic-aorta", "aorta", "artery-l", "artery-r", "ivc-top", "ivc-bottom", "vein-l", "vein-r", "psoas-r", "psoas-l", "FJ3567", "FJ3466", "FJ3569", "FJ3468", "FJ3568", "FJ3484", "FJ3570", "FJ3469", "dural-sac", "cord", "sleeve-C1-R", "sleeve-C1-L", "sleeve-C2-R", "sleeve-C2-L", "sleeve-C3-R", "sleeve-C3-L", "sleeve-C4-R", "sleeve-C4-L", "sleeve-C5-R", "sleeve-C5-L", "sleeve-C6-R", "sleeve-C6-L", "sleeve-C7-R", "sleeve-C7-L", "sleeve-C8-R", "sleeve-C8-L", "sleeve-T1-R", "sleeve-T1-L", "sleeve-T2-R", "sleeve-T2-L", "sleeve-T3-R", "sleeve-T3-L", "sleeve-T4-R", "sleeve-T4-L", "sleeve-T5-R", "sleeve-T5-L", "sleeve-T6-R", "sleeve-T6-L", "sleeve-T7-R", "sleeve-T7-L", "sleeve-T8-R", "sleeve-T8-L", "sleeve-T9-R", "sleeve-T9-L", "sleeve-T10-R", "sleeve-T10-L", "sleeve-T11-R", "sleeve-T11-L", "sleeve-T12-R", "sleeve-T12-L", "sleeve-L4-R", "sleeve-L5-R", "sleeve-L4-L", "sleeve-L5-L", "sleeve-L1-R", "sleeve-L1-L", "sleeve-L2-R", "sleeve-L2-L", "sleeve-L3-R", "sleeve-L3-L", "sleeve-S1-R", "sleeve-S1-L", "flavum-C2-C3-R", "flavum-C2-C3-L", "flavum-C3-C4-R", "flavum-C3-C4-L", "flavum-C4-C5-R", "flavum-C4-C5-L", "flavum-C5-C6-R", "flavum-C5-C6-L", "flavum-C6-C7-R", "flavum-C6-C7-L", "flavum-C7-T1-R", "flavum-C7-T1-L", "flavum-T1-T2-R", "flavum-T1-T2-L", "flavum-T2-T3-R", "flavum-T2-T3-L", "flavum-T3-T4-R", "flavum-T3-T4-L", "flavum-T4-T5-R", "flavum-T4-T5-L", "flavum-T5-T6-R", "flavum-T5-T6-L", "flavum-T6-T7-R", "flavum-T6-T7-L", "flavum-T7-T8-R", "flavum-T7-T8-L", "flavum-T8-T9-R", "flavum-T8-T9-L", "flavum-T9-T10-R", "flavum-T9-T10-L", "flavum-T10-T11-R", "flavum-T10-T11-L", "flavum-T11-T12-R", "flavum-T11-T12-L", "flavum-T12-L1-R", "flavum-T12-L1-L", "flavum-L1-L2-R", "flavum-L1-L2-L", "flavum-L2-L3-R", "flavum-L2-L3-L", "flavum-L3-L4-R", "flavum-L3-L4-L", "flavum-L4-L5-R", "flavum-L4-L5-L", "flavum-L5-S1-R", "flavum-L5-S1-L", "all", "pll", "interspinous-C2-C3", "interspinous-C3-C4", "interspinous-C4-C5", "interspinous-C5-C6", "interspinous-C6-C7", "interspinous-C7-T1", "interspinous-T1-T2", "interspinous-T2-T3", "interspinous-T3-T4", "interspinous-T4-T5", "interspinous-T5-T6", "interspinous-T6-T7", "interspinous-T7-T8", "interspinous-T8-T9", "interspinous-T9-T10", "interspinous-T10-T11", "interspinous-T11-T12", "interspinous-T12-L1", "interspinous-L1-L2", "interspinous-L2-L3", "interspinous-L3-L4", "interspinous-L4-L5", "interspinous-L5-S1", "supraspinous", "cauda"],block=[1, 1, 1, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3, 0, 0, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 1, 1, 1, 1, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3, 3, 0, 3],files=["common-ca9c9690ce.bin", "neck-a7fafbc3d8.bin", "thoracic-2d3ef970f6.bin", "lumbar-413d74d7a6.bin", "ribs-9bd60100d1.bin"];
-let n=9,zoom=false,sv,av
-const level=i=>i%2?L[i>>1]+'–'+L[(i>>1)+1]:L[i>>1]
-const $=id=>document.getElementById(id),M=tags.map(()=>[[],[]]),pending={},bounds=[],btn=['','neck','thor','lum','full']
-const colors=['#F5E5C8','#96BAB1','#F5E5C8','#F5E5C8','#C2C5C9','#B94440','#B94440','#FAEFE2','#C88373','#B94440','#426DAD','#B8D6E4','#B8D6E4','#E5C466','#E5C466','#C2C5C9','#C2C5C9','#C2C5C9','#C2C5C9','#E99A23']
-let reg=3,lo,hi,rw,rh,ry,scale,serial=0,ready=false,isolated='',active=[]
-const group=i=>G[i],show=i=>active.includes(block[i])&&$('c'+G[i]).checked&&(!isolated||![13,14].includes(G[i])||tags[i].startsWith('flavum-'+isolated+'-'))
-async function load(k){
- if(!pending[k])pending[k]=(async()=>{
- let bytes
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000)
+<body><h1>Анатомия позвоночника</h1>
+<nav aria-label="Отдел позвоночника"><button>Шейный</button><button>Грудной</button><button>Поясничный</button><button>Весь позвоночник</button></nav>
+<div class="controls"><select id="face" aria-label="Обзор"><option value="fr">Сзади</option><option value="front">Спереди</option></select>
+<button id="prev" aria-label="Краниальнее">↑</button><select id="levels" aria-label="Уровень среза"></select><button id="next" aria-label="Каудальнее">↓</button><input id="slide" aria-label="Выбор среза" type="range" min="0"></div>
+<div role="status" id="status"></div>
+<main><figure><button></button><div class="picture"><img><div class="line"></div></div></figure><figure><button>Сагиттальный ⤢</button><div class="picture"><img><div class="line"></div></div></figure><figure id="ax"><button></button><div class="picture"><img></div></figure></main>
+<small id="hint">Нажмите на позвоночник, чтобы выбрать ближайший срез. На аксиальном срезе правая сторона пациента слева.</small>
+<dialog><header><b></b><button>Закрыть ×</button></header><img></dialog>
+<script>
+const data={"3": [[38, "T12", 7.23], [39, "T12–L1", 11.45], [40, "L1", 15.66], [41, "L1–L2", 20.48], [42, "L2", 25.3], [43, "L2–L3", 30.12], [44, "L3", 35.24], [45, "L3–L4", 40.36], [46, "L4", 45.18], [47, "L4–L5", 50.0], [48, "L5", 54.82], [49, "L5–S1", 59.94], [50, "S1", 65.36]], "1": [[0, "C0", 20.95], [1, "C0–C1", 24.76], [2, "C1", 29.05], [3, "C1–C2", 33.33], [4, "C2", 37.62], [5, "C2–C3", 40.48], [6, "C3", 44.76], [7, "C3–C4", 48.57], [8, "C4", 51.9], [9, "C4–C5", 55.71], [10, "C5", 59.52], [11, "C5–C6", 63.33], [12, "C6", 67.14], [13, "C6–C7", 70.95], [14, "C7", 74.76], [15, "C7–T1", 79.05], [16, "T1", 83.33]], "2": [[14, "C7", 6.33], [15, "C7–T1", 8.61], [16, "T1", 10.89], [17, "T1–T2", 12.91], [18, "T2", 15.44], [19, "T2–T3", 17.97], [20, "T3", 20.76], [21, "T3–T4", 23.54], [22, "T4", 26.33], [23, "T4–T5", 29.11], [24, "T5", 32.41], [25, "T5–T6", 35.44], [26, "T6", 38.73], [27, "T6–T7", 42.03], [28, "T7", 45.57], [29, "T7–T8", 48.86], [30, "T8", 52.15], [31, "T8–T9", 55.44], [32, "T9", 58.73], [33, "T9–T10", 61.77], [34, "T10", 65.32], [35, "T10–T11", 69.11], [36, "T11", 72.66], [37, "T11–T12", 76.2], [38, "T12", 80.0], [39, "T12–L1", 83.54], [40, "L1", 87.09]], "4": []},ids=['','neck','thoracic','lumbar','full'],names=['','C0–T1','C7–L1','T12–S1','C0–S1']
+const el=id=>document.getElementById(id),fig=[...document.querySelectorAll('figure')],nav=[...document.querySelectorAll('nav button')],modal=document.querySelector('dialog'),inline=window.frameElement
+let frames,region,index,seq=0
+if(inline){document.body.classList.add('embed');new ResizeObserver(()=>{inline.style.height=(document.body.offsetHeight+6)+'px'}).observe(document.body)}
+async function fetchViews(key){
+ const r=await fetch('/book/figures/'+key+'.dat')
+ if(!r.ok)throw Error()
+ return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+}
+function svgURL(source){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)}
+
+function lines(){
+ if(region===4||!frames)return
+ for(let f of fig.slice(0,2)){let img=f.querySelector('img');f.querySelector('.line').style.top=(img.offsetTop+img.offsetHeight*data[region][index][2]/100)+'px'}
+}
+function show(k){
+ if(!frames)return
+ const full=region===4,front=el('face').value==='front',level=data[region]
+ index=Math.max(0,Math.min(k,level.length-1))
+ fig[0].querySelector('button').textContent=(front?'Вид спереди':'Вид сзади')+' ⤢'
+ const keys=['a'+region+'-'+el('face').value,'a'+region+'-sg']
+ if(!full){
+ const [id,label]=level[index];keys.push('x'+region+'-'+id)
+ el('levels').value=index;el('slide').value=index;el('prev').disabled=!index;el('next').disabled=index===level.length-1
+ fig[2].querySelector('button').textContent='Аксиальный · '+label+' ⤢'
+ }
+ keys.forEach((v,j)=>{const f=fig[j],img=f.querySelector('img');img.alt=f.querySelector('button').textContent.replace(' ⤢','')+' · '+names[region];if(img.dataset.key!==v){img.dataset.key=v;img.onload=lines;img.src=svgURL(frames[v])}})
+ lines()
+}
+async function load(r,chosen){
+ const ticket=++seq;frames=null;region=r
+ nav.forEach((v,k)=>v.setAttribute('aria-pressed',r===k+1))
+ const full=r===4
+ for(let id of ['levels','prev','next','slide','ax','hint'])el(id).hidden=full
+ document.querySelectorAll('.line').forEach(l=>l.hidden=full)
+ const main=document.querySelector('main');main.classList.toggle('all',full);main.style.visibility='hidden'
+ el('status').textContent='Загрузка изображений…'
  try{
-  const r=await fetch('./rc3/'+files[k],{signal:controller.signal})
-  if(!r.ok)throw Error(files[k])
-  bytes=await r.arrayBuffer()
- }finally{clearTimeout(timeout)}
- let meshes=await unpack(bytes),j=0
- for(let i=0;i<tags.length;i++)if(block[i]===k){
- let m=M[i]=meshes[j++],v=m[0],x=v.map(p=>p[0]),z=v.map(p=>p[2])
- bounds[i]=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z)]}
- if(j!==meshes.length)throw Error('Данные повреждены')
- })().catch(e=>{delete pending[k];throw e})
- return pending[k]}
-async function sync(){
- let t=++serial;ready=false;$('status').textContent='Загрузка модели…'
- active=reg==4?[0,1,2,3]:[0,reg]
- if((reg==2||reg==4)&&[2,3,4].some(i=>$('c'+i).checked))active.push(4)
- try{await Promise.all(active.map(load));if(t!==serial)return;ready=true;cache='';draw()}catch(e){if(t!==serial)return;console.error(e);$('status').textContent='Не удалось загрузить модель. ';const retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=()=>location.reload();$('status').append(retry)}}
-let cache='',last=''
-function overview(f){
-const key=f+':'+reg+':'+$('thick').value+':'+isolated+colors.map((_,k)=>+$('c'+k).checked).join('')
-if(cache===key)return last
-const W=rw*2*scale,H=rh*scale,Z=new Float32Array(W*H).fill(-999),I=new Int16Array(W*H).fill(-1),sign=f?-1:1
-M.forEach(([V,F],i)=>{
-if(!show(i))return
-let P=V.map(([x,y,z])=>[(W/2+sign*x*scale),(1560-ry-z)*scale,-sign*y])
-for(let [j,k,l] of F){
-let [x,y,z]=P[j],[a,b,c]=P[k],[d,e,h]=P[l],xmin=Math.max(0,Math.ceil(Math.min(x,a,d))),xmax=Math.min(W-1,Math.max(x,a,d)),ymin=Math.max(0,Math.ceil(Math.min(y,b,e))),ymax=Math.min(i===237?Math.min(H-1,(632-ry)*scale):H-1,Math.max(y,b,e))
-a-=x;b-=y;d-=x;e-=y;let den=a*e-b*d;if(Math.abs(den)<1e-8)continue
-for(let r=ymin;r<=ymax;r++)for(let q=xmin;q<=xmax;q++){
-let u=((q-x)*e-(r-y)*d)/den,v=((r-y)*a-(q-x)*b)/den
-if(u<0||v<0||u+v>1)continue
-let t=z+(c-z)*u+(h-z)*v,g=r*W+q
-if(t>Z[g]){Z[g]=t;I[g]=i}
-}}})
-if(show(237)&&+$('thick').value){let r=Math.round(scale*Number($('thick').value)),orig=I.slice();for(let j=W*r;j<W*(H-r);j++)if(orig[j]===237)for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){let k=j+y*W+x;if(x*x+y*y<=r*r&&orig[k]!=237&&Z[j]>Z[k]){I[k]=237;Z[k]=Z[j]}}}
-let canvas=document.createElement('canvas');canvas.width=W;canvas.height=H
-let ctx=canvas.getContext('2d'),im=ctx.createImageData(W,H),rgba=im.data,pal=colors.map(c=>c.slice(1).match(/../g).map(a=>parseInt(a,16)))
-for(let j=W;j<W*(H-1);j++){
-if(I[j]<0)continue
-let u=(Z[j+1]-Z[j-1])*2.5,v=(Z[j+W]-Z[j-W])*2.5
-let edge=I[j]!=I[j-1]||I[j]!=I[j-W]||Math.abs(u)>7||Math.abs(v)>7
-let t=.84+.175*(1+.34*u+.5*v)/Math.sqrt(1+u*u+v*v)
-let c=pal[group(I[j])];if(I[j]===237){t=1;edge=false}
-for(let k=0;k<3;k++)rgba[j*4+k]=edge?[71,89,107][k]:c[k]*t
-rgba[j*4+3]=255}
-ctx.putImageData(im,0,0);cache=key;return last=canvas.toDataURL('image/webp',.94)}
-function cut(sag,x,h,a,y0){
-let paths=Array(20).fill('')
-M.forEach(([V,F],i)=>{
-if(!show(i))return;
-if(sag&&(x<bounds[i][0]||x>bounds[i][1]))return;
-if(!sag&&Math.abs(a)<1e-8&&(h<bounds[i][2]||h>bounds[i][3]))return;
-let D=V.map(([u,v,w])=>(sag?u-x:(w-h)*Math.cos(a)-(v-y0)*Math.sin(a))+.000013)
-if(!D.some(d=>d<0)||!D.some(d=>d>0))return
-let edges=new Map,points=new Map
-for(let f of F){
-let pair=[]
-for(let j=0;j<3;j++){
-let b=f[j],c=f[(j+1)%3]
-if((D[b]<0)==(D[c]<0))continue
-let key=Math.min(b,c)*1000000+Math.max(b,c)
-pair.push(key)
-if(!points.has(key)){
-let t=D[b]/(D[b]-D[c]),[u,v,w]=V[b].map((e,k)=>e+t*(V[c][k]-e))
-points.set(key,(sag?[v,1560-w]:[u,(v-y0)/Math.cos(a)]).map(e=>e.toFixed(3)).join(' '))}}
-if(pair.length==2)for(let k=0;k<2;k++){let q=pair[k];if(!edges.has(q))edges.set(q,[]);edges.get(q).push(pair[1-k])}}
-let d=''
-while(edges.size){let first=edges.keys().next().value,k=first,prev=-1,op='M'
-while(edges.has(k)){d+=op+points.get(k);op='L';let next=edges.get(k).find(v=>v!=prev);edges.delete(k);prev=k;k=next}
-if(k==first)d+='Z'}
-if(!d)return
-let g=G[i],w=g===19?Math.max(.3,2*Number($('thick').value)):.33,ink=g===19&&w>.3?colors[19]:'#47596B'
-let piece='<path id="'+tags[i]+'" fill="'+colors[g]+'" fill-rule="evenodd" stroke="'+ink+'" stroke-width="'+w+'" stroke-linejoin="round" d="'+d+'"/>'
-if(g===19){
- let limit=Math.abs(Math.sin(a))<1e-6?0:(928-h)/Math.sin(a)
- if(!sag&&Math.abs(Math.sin(a))<1e-6&&h<928)return
- let y=sag?-1000:Math.abs(Math.sin(a))<1e-6?-1000:a>0?limit:limit-2000,id=sag?'ns':'na'
- piece='<defs><clipPath id="'+id+'"><rect x="-250" y="'+y+'" width="500" height="'+(sag?1632:2000)+'"/></clipPath></defs><g clip-path="url(#'+id+')">'+piece+'</g>'}
-paths[g]+=piece})
-return [8,17,18,15,16,13,14,12,11,7,19,1,4,0,2,3,5,6,9,10].map(i=>paths[i]).join('')}
-function line(x,y,u,v,col){return $('lines').checked?'<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+col+'" stroke-width=".55" stroke-dasharray="2 1.7"/>':''}
-function draw(){
- if(!ready)return
- let x=+$('x').value,h=H[n]+Number($('z').value),a=$('tilt').value*Math.PI/180,y=C[n],f=$('face').selectedIndex,b=f?-1:1,blue='#3266B1',plum='#74345F'
- let r=n<15?1:n<=38?2:3,wide=active.includes(4)&&!zoom
- let len=zoom?[0,70,100,110][r]:[0,210,395,332,780][reg],top=zoom?1560-h-len/2:[0,28,160,452,0][reg]
- let w=zoom?[0,41,50,62][r]:wide?160:Math.min(71,rw),sw=zoom?[0,82,97,125][r]:wide?240:reg==1?130:190,sx=zoom?y-sw*.4:24-sw
- let aw=wide?326:zoom?[0,76,98,108][r]:[0,120,146,197][r],ay=wide?-210-y:zoom?-aw*.33:-aw*.43,ah=wide?245:aw*.95
- $('lig').disabled=n<4
-$('lev').value=n
-$('fr').setAttribute('viewBox',[-w,top,w*2,len].join(' '))
-$('sg').setAttribute('viewBox',[sx,top,sw,len].join(' '))
-$('ax').setAttribute('viewBox',[-aw/2,ay,aw,ah].join(' '))
-$('fr').innerHTML='<image href="'+overview(f)+'" x="'+(-rw)+'" y="'+ry+'" width="'+(rw*2)+'" height="'+rh+'"/>'+line(x*b,top,x*b,top+len,plum)+line(-w,1560-h,w,1560-h,blue)
-sv=cut(true,x,h,a,y);av=cut(false,x,h,a,y)
-$('sg').innerHTML=sv+line(sx,1560-h-(sx-y)*Math.tan(a),sx+sw,1560-h-(sx+sw-y)*Math.tan(a),blue)
-$('ax').innerHTML=av+line(x,ay,x,ay+ah,plum)
-$('sx').textContent=x?(x<0?'справа ':'слева ')+Math.abs(x)+' мм':'середина'
-$('fl').textContent=f?'R справа · L слева':'R слева · L справа'
-$('dz').textContent=$('z').value+' мм';$('deg').textContent=$('tilt').value+'°'
-$('zoom').textContent=zoom?'Весь отдел':'Увеличить сегмент'
- $('status').textContent=level(n)+(isolated?' · Жёлтая связка '+isolated:'')+(av?'':' · На срезе нет видимых структур')
- $('thicklabel').hidden=!$('c19').checked
- $('lig').textContent=isolated?'Все жёлтые связки':'Связка этого сегмента'
+ const set=await fetchViews('a'+r);if(ticket!==seq)return
+ frames=set;let rows=data[r]
+ el('levels').replaceChildren(...rows.map((v,k)=>new Option(v[1],k)))
+ el('slide').max=Math.max(rows.length-1,0)
+ let n=rows.findIndex(v=>v[1].replace('–','-')===chosen)
+ show(n>=0?n:rows.findIndex(v=>v[0]===[0,11,29,47][r]))
+ main.style.visibility='visible';el('status').textContent=''
+ }catch{if(ticket===seq)el('status').textContent='Изображения не загрузились. Повторно выберите отдел.'}
 }
-function select(i){n=Math.min(hi,Math.max(lo,i));isolated='';$('z').min=n===50?-95:-35;$('z').value=0;$('tilt').value=A[n];draw()}
-async function region(t){
- reg=t;ready=false;zoom=false;isolated=''
- ;[lo,hi,rw,rh,ry,scale]=[[],[0,16,70,230,0,5],[14,40,160,395,160,4],[38,50,71,332,452,5],[0,50,160,790,0,3]][t]
- $('title').textContent=['','Шейный отдел · C0–T1','Грудной отдел · C7–L1','Поясничный отдел · T12–S1','Позвоночник · C0–S1'][t]
- btn.forEach((v,k)=>{if(k)$(v).setAttribute('aria-pressed',k===t)})
- $('lev').innerHTML=Array.from({length:hi-lo+1},(_,j)=>'<option value="'+(j+lo)+'">'+level(j+lo)+'</option>').join('')
- $('x').min=t==2||t==4?-155:-65;$('x').max=-Number($('x').min);$('x').value=0
- $('c2').checked=t==2;$('c3').checked=$('c4').checked=false
- for(let i of [2,3,4,5,6,8,9,10,19])$('c'+i).parentElement.hidden=t!==4&&t!==(i===5?1:i>=8?3:2)
- $('c19').checked=false;$('c11').checked=$('c12').checked=true
- $('root').innerHTML=Array.from({length:26},(_,j)=>j).filter(j=>t==4||(t==1?j<8:t==2?j>=8&&j<20:j>=20)).map(j=>'<option value="'+j+'">'+(j<8?'C'+(j+1):j<20?'T'+(j-7):j<25?'L'+(j-19):'S1')+'</option>').join('')
- $('root').value=[0,5,14,23,23][t];select([0,11,29,47,29][t]);await sync()}
-btn.forEach((v,i)=>{if(i)$(v).onclick=()=>region(i)})
-$('go').onclick=()=>{
- if(!ready)return
- let code=$('root').selectedOptions[0].text,k=tags.indexOf('sleeve-'+code+($('side').selectedIndex?'-L':'-R'))
- if(!M[k][0].length)return
- let v=M[k][0],p=v.reduce((q,p)=>Math.abs(Math.abs(p[0])-10)<Math.abs(Math.abs(q[0])-10)?p:q)
- let z=(bounds[k][2]+bounds[k][3])/2
- let j=+$('root').value;n=Math.min(49,2*j+1);$('z').min=-35
- $('x').value=p[0];$('tilt').value=0;$('z').value=z-H[n];zoom=true;isolated=''
- $('c19').checked=false;$('c11').checked=$('c12').checked=true;draw();$('status').textContent+=' · Манжета '+code
-}
-$('lig').onclick=()=>{
- if(!ready)return
- if(isolated){isolated='';$('c13').checked=$('c14').checked=true;draw();return}
- n=Math.max(5,Math.min(49,n%2?n:n+1));isolated=level(n).replace('–','-')
- let k=tags.indexOf('flavum-'+isolated+'-R');if(!bounds[k]){isolated='';return}
- $('z').value=(bounds[k][2]+bounds[k][3])/2-H[n];$('tilt').value=0;$('x').value=-5;zoom=true;$('c13').checked=$('c14').checked=true;draw()}
-$('lev').onchange=()=>select(+$('lev').value);$('up').onclick=()=>select(n-1);$('dn').onclick=()=>select(n+1);$('reset').onclick=()=>select(n);$('zoom').onclick=()=>{zoom=!zoom;draw()};$('mid').onclick=()=>{$('x').value=0;draw()}
-let raf=0;for(let id of ['face','x','z','tilt','lines','thick'])$(id).oninput=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
-colors.forEach((c,i)=>$('c'+i).oninput=()=>{if(i===19&&$('c19').checked)$('c11').checked=$('c12').checked=false;if([11,12].includes(i)&&$('c'+i).checked)$('c19').checked=false;if([2,3,4].includes(i))sync();else draw()})
-async function openScene(){
- let [key,params]=location.hash.slice(1).split('?'),p=new URLSearchParams(params),r=({neck:1,thoracic:2,lumbar:3,full:4})[key]||3
- await region(r);if(!ready||reg!=r)return
- let idx=H.findIndex((_,i)=>level(i).replace('–','-')===p.get('level'))
- if(idx>=lo&&idx<=hi)select(idx)
- if(p.get('front')==='1')$('face').selectedIndex=0
- if(p.get('zoom')==='1')zoom=true
- if(p.get('side')==='L')$('side').selectedIndex=1
- let item=Array.from($('root').options).find(o=>o.text===p.get('root'))
- if(item){$('root').value=item.value;$('go').onclick();return}
- if(p.get('lf')==='1'&&n>=4){$('lig').onclick();return}
- draw()
-}
-for(let id of ['sg','ax'])$('save'+id).onclick=()=>{let el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+$(id).getAttribute('viewBox')+'"><desc>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html · https://creativecommons.org/licenses/by/4.0/ · Z-Anatomy, Gauthier Kervyn and contributors, Kousaku Okubo, https://github.com/Z-Anatomy/Models-of-human-anatomy · OSB 1.0 RC3, merged and transformed meshes, schematic layers and sections, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/</desc>'+(id=='sg'?sv:av)+'</svg>'],{type:'image/svg+xml'}));el.download='OSB-'+level(n)+'-'+id+'.svg';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)}
-$('face').selectedIndex=1
-for(let id of ['fr','sg']){
- $(id).style.cursor='crosshair'
- $(id).onclick=e=>{let p=new DOMPoint(e.clientX,e.clientY).matrixTransform($(id).getScreenCTM().inverse())
- let z=1560-p.y,i=lo
- for(let k=lo+1;k<=hi;k++)if(Math.abs(H[k]-z)<Math.abs(H[i]-z))i=k
- select(i)}}
-openScene();window.addEventListener('hashchange',openScene)
-})();</script><script>
-if(window.frameElement && new URLSearchParams(location.search).has('inline')){
- const style=document.createElement('style')
- style.textContent='body{margin:0;padding:0;background:#faf6ed;display:flow-root}header,h1{display:none}nav{position:static;background:transparent}#tools{display:flex;flex-wrap:wrap;gap:5px}button,select{max-width:100%;min-height:36px}details{overflow-wrap:anywhere}input[type=range]{max-width:100%}'
- document.head.append(style)
- document.querySelector('#layers').open=false
- const tools=document.createElement('details')
- tools.innerHTML='<summary>Связки и корешки</summary>'
- const panel=document.querySelector('#tools')
- panel.before(tools);tools.append(panel)
- new ResizeObserver(()=>{if(window.frameElement)window.frameElement.style.height=Math.ceil(document.body.getBoundingClientRect().height)+2+'px'}).observe(document.body)
-}
+nav.forEach((b,k)=>b.onclick=()=>load(k+1))
+el('face').onchange=()=>show(index);el('slide').oninput=e=>show(+e.target.value);el('levels').onchange=e=>show(+e.target.value)
+el('prev').onclick=()=>show(index-1);el('next').onclick=()=>show(index+1)
+fig.forEach((f,j)=>{
+ const img=f.querySelector('img')
+ const open=()=>{modal.querySelector('img').src=img.src;modal.querySelector('img').alt=img.alt;modal.querySelector('b').textContent=img.alt;modal.showModal()}
+ f.querySelector('button').onclick=open
+ f.querySelector('.picture').onclick=e=>{if(region===4||j===2)return open()
+ let rect=img.getBoundingClientRect(),y=100*(e.clientY-rect.top)/rect.height
+ show(data[region].reduce((a,v,k,arr)=>Math.abs(v[2]-y)<Math.abs(arr[a][2]-y)?k:a,0))}
+})
+modal.querySelector('button').onclick=()=>modal.close()
+window.onresize=lines
+function start(){let [hash,q]=location.hash.slice(1).split('?');load(Math.max(0,ids.indexOf(hash))||3,new URLSearchParams(q).get('level'))}
+window.onhashchange=start;start()
 </script>
-</html>
+<details><summary>Об иллюстрациях</summary>BodyParts3D © The Database Center for Life Science · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a>, Gauthier Kervyn и соавторы, Kousaku Okubo. Адаптация OSB, срезы и проекции · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</details></body></html>
