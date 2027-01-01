@@ -18,7 +18,7 @@ export function getStaticPaths(){
   .filter(m=>m.frontmatter.published===true)
   .map(m=>{
    const slug=m.file.split('/').pop().slice(0,-3)
-   return {...m.frontmatter,kind:'book',date:slug.slice(0,10),headings:m.getHeadings().filter(h=>h.depth===2),path:'/book/'+(slug==='2026-12-29-000000'?'anatomy':slug)+'/',slug,Content:m.Content}
+   return {...m.frontmatter,kind:'book',date:slug.slice(0,10),headings:m.getHeadings().filter(h=>h.depth===2),path:'/book/'+(slug==='2026-12-29-000000'?'anatomy':slug==='2027-01-01-000000'?'lumbar-decompression':slug)+'/',slug,Content:m.Content}
   })
  const posts=entries
  const all=[...chapters,...fresh,...archive.map(x=>{
@@ -173,6 +173,7 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 .chapter :is(td,th){padding:9px 5px}
 }
 </style>
+{path==='book/lumbar-decompression'&&<script is:inline defer src="/book/lumbar-decompression-v5.js"></script>}
 </head>
 <body class:list={{book:isBook,edition:isBook&&!item,chapter:!!topic}}>
 <main>{!path?(<div class="personal"><nav><a href="/authors/admin/">О враче</a><a href="/post/">Заметки</a><a href="/patients/">Пациентам</a><a href="/book/">Open <i>Spine</i> Book</a></nav>
