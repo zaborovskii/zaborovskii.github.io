@@ -1,6 +1,6 @@
 /* Open Spine Book. Display only. Credits and license in the chapter. */
 (()=>{
-const stages=['U','U J','U J Переход','L','L Z','Края_дуги Пластинка','Остистый_отросток Пластинки','Остистый_отросток Пластинки Суставы','I-track Удаление','Дуга C']
+const stages=['U','U J','U J Переход','L','L Z','Края_дуги Пластинка','Остистый_отросток Пластинки','Остистый_отросток Пластинки Двусторонняя_фасетэктомия','I-track Удаление','Дуга C']
 const cache=new Map()
 function getPack(key){
  if(!cache.has(key))cache.set(key,fetch('/book/quick/'+key+'.dat').then(r=>{
@@ -11,7 +11,7 @@ function getPack(key){
 }
 function svgURL(source){return URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}))}
 async function fetchViews(key){
- const [base,[local,parts]]=await Promise.all([getPack('base'),getPack(key)])
+ const [base,[local,parts]]=await Promise.all([getPack('base'),getPack(/^d[127]_/.test(key)?'r2-'+key:key)])
  const tokens=base.concat(local),urls={}
  function frame(name){
   return urls[name]??=svgURL(parts[name].replace(/~(\d+)~/g,(_,n)=>tokens[n]))
@@ -39,13 +39,13 @@ dialog img{max-height:68vh}dialog nav{background:white}dialog header{border:0}
 function init(host){
  const i=Number(host.id.split('-').pop()),steps=['Исходно','План',...stages[i].split(' ').map(s=>s.replaceAll('_',' ')),'Флавэктомия']
  const box=host.attachShadow({mode:'open'}),name=host.textContent
- const both=[6,8,9].includes(i)
+ const both=[6,7,8,9].includes(i)
  const choices=i===8?['45_47','47_49','45_47_49']:i===9?['45','47']:both?['45','47','49']:['-45','-47','-49','45','47','49']
  const unit=v=>['L3','L4','L5','S1'][(Math.abs(v)-45)/2]
  const label=v=>i===8?v.split('_').map(unit).join(', '):unit(v)+(i<5?'–'+unit(Math.abs(v)+2):i===9?' · верхний край '+unit(+v+2):'')+(both?'':v<0?' справа':' слева')
  box.innerHTML='<style>'+css+'</style><header><strong></strong><select aria-label="Вариант резекции"></select></header><div class="waiting" role="status">Загрузка иллюстрации…</div>'
  box.querySelector('strong').textContent=name
- const picker=box.querySelector('select')
+ const picker=box.querySelector('select');if(i===7)picker.setAttribute('aria-label','Уровень ламинэктомии')
  picker.replaceChildren(...choices.map(v=>new Option(label(v),v)))
  picker.value=i===8?choices[0]:both?'47':'-47'
  let release,active='',current=i===1?3:2,focus=0,ticket=0,obs
@@ -55,7 +55,7 @@ function init(host){
  status.hidden=true
  picker.onchange=()=>{obs.disconnect();load()}
  async function load(){
- const id=++ticket,key='d'+i+'_'+picker.value,caption=label(picker.value)
+ const id=++ticket,key='d'+i+'_'+picker.value,caption=label(picker.value)+(i===7?' · с обеих сторон':'')
  const body=box.querySelector('div')
  if(active){
   status.hidden=false;status.textContent='Загрузка · '+caption
