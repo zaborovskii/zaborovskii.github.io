@@ -31,15 +31,17 @@ dialog{border:none;border-radius:14px;color:inherit;max-width:95vw;max-height:96
 <script>
 const data={"3": [[38, "T12", 7.23], [39, "T12–L1", 11.45], [40, "L1", 15.66], [41, "L1–L2", 20.48], [42, "L2", 25.3], [43, "L2–L3", 30.12], [44, "L3", 35.24], [45, "L3–L4", 40.36], [46, "L4", 45.18], [47, "L4–L5", 50.0], [48, "L5", 54.82], [49, "L5–S1", 59.94], [50, "S1", 65.36]], "1": [[0, "C0", 20.95], [1, "C0–C1", 24.76], [2, "C1", 29.05], [3, "C1–C2", 33.33], [4, "C2", 37.62], [5, "C2–C3", 40.48], [6, "C3", 44.76], [7, "C3–C4", 48.57], [8, "C4", 51.9], [9, "C4–C5", 55.71], [10, "C5", 59.52], [11, "C5–C6", 63.33], [12, "C6", 67.14], [13, "C6–C7", 70.95], [14, "C7", 74.76], [15, "C7–T1", 79.05], [16, "T1", 83.33]], "2": [[14, "C7", 6.33], [15, "C7–T1", 8.61], [16, "T1", 10.89], [17, "T1–T2", 12.91], [18, "T2", 15.44], [19, "T2–T3", 17.97], [20, "T3", 20.76], [21, "T3–T4", 23.54], [22, "T4", 26.33], [23, "T4–T5", 29.11], [24, "T5", 32.41], [25, "T5–T6", 35.44], [26, "T6", 38.73], [27, "T6–T7", 42.03], [28, "T7", 45.57], [29, "T7–T8", 48.86], [30, "T8", 52.15], [31, "T8–T9", 55.44], [32, "T9", 58.73], [33, "T9–T10", 61.77], [34, "T10", 65.32], [35, "T10–T11", 69.11], [36, "T11", 72.66], [37, "T11–T12", 76.2], [38, "T12", 80.0], [39, "T12–L1", 83.54], [40, "L1", 87.09]], "4": []},ids=['','neck','thoracic','lumbar','full'],names=['','C0–T1','C7–L1','T12–S1','C0–S1']
 const el=id=>document.getElementById(id),fig=[...document.querySelectorAll('figure')],nav=[...document.querySelectorAll('nav button')],modal=document.querySelector('dialog'),inline=window.frameElement
-let frames,region,index,seq=0
+let frames,region,index,seq=0,more,urls={}
 if(inline){document.body.classList.add('embed');new ResizeObserver(()=>{inline.style.height=(document.body.offsetHeight+6)+'px'}).observe(document.body)}
-async function fetchViews(key){
- const r=await fetch('/book/figures/'+key+'.dat')
- if(!r.ok)throw Error()
- return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+const cache=new Map()
+function getPack(key){
+ if(!cache.has(key))cache.set(key,fetch('/book/quick/'+key+'.dat').then(r=>{
+  if(!r.ok)throw Error()
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+ }).catch(e=>{cache.delete(key);throw e}))
+ return cache.get(key)
 }
-function svgURL(source){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)}
-
+function svgURL(source){return URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}))}
 function lines(){
  if(region===4||!frames)return
  for(let f of fig.slice(0,2)){let img=f.querySelector('img');f.querySelector('.line').style.top=(img.offsetTop+img.offsetHeight*data[region][index][2]/100)+'px'}
@@ -47,7 +49,14 @@ function lines(){
 function show(k){
  if(!frames)return
  const full=region===4,front=el('face').value==='front',level=data[region]
- index=Math.max(0,Math.min(k,level.length-1))
+ const target=Math.max(0,Math.min(k,level.length-1))
+ if((front&&!frames['a'+region+'-front'])||(!full&&!frames['x'+region+'-'+level[target][0]])){
+  el('status').textContent='Загрузка срезов…'
+  const id=++seq
+  more().then(extra=>{if(id===seq){Object.assign(frames,extra);el('status').textContent='';show(target)}}).catch(()=>{if(id===seq)el('status').textContent='Повторите выбор среза.'})
+  return
+ }
+ ++seq;el('status').textContent='';index=target
  fig[0].querySelector('button').textContent=(front?'Вид спереди':'Вид сзади')+' ⤢'
  const keys=['a'+region+'-'+el('face').value,'a'+region+'-sg']
  if(!full){
@@ -55,25 +64,36 @@ function show(k){
  el('levels').value=index;el('slide').value=index;el('prev').disabled=!index;el('next').disabled=index===level.length-1
  fig[2].querySelector('button').textContent='Аксиальный · '+label+' ⤢'
  }
- keys.forEach((v,j)=>{const f=fig[j],img=f.querySelector('img');img.alt=f.querySelector('button').textContent.replace(' ⤢','')+' · '+names[region];if(img.dataset.key!==v){img.dataset.key=v;img.onload=lines;img.src=svgURL(frames[v])}})
+ keys.forEach((v,j)=>{const f=fig[j],img=f.querySelector('img');img.alt=f.querySelector('button').textContent.replace(' ⤢','')+' · '+names[region];if(img.dataset.key!==v){img.dataset.key=v;img.onload=lines;img.src=(urls[v]??=svgURL(frames[v]))}})
  lines()
 }
 async function load(r,chosen){
- const ticket=++seq;frames=null;region=r
+ const ticket=++seq;frames=null
+ document.querySelector('.controls').inert=true
+ document.querySelector('main').inert=true
+ el('status').textContent='Загрузка изображений…'
+ try{
+ const first=getPack('a'+r)
+ more=()=>getPack('a'+r+'more')
+ const extra=(chosen||el('face').value==='front')?more():null
+ const set=extra?Object.assign({},...await Promise.all([first,extra])):await first
+ if(ticket!==seq)return
+ region=r
+ for(const url of Object.values(urls))URL.revokeObjectURL(url)
+ urls={};fig.forEach(f=>delete f.querySelector('img').dataset.key)
+ document.querySelector('.controls').inert=false
+ document.querySelector('main').inert=false
  nav.forEach((v,k)=>v.setAttribute('aria-pressed',r===k+1))
  const full=r===4
  for(let id of ['levels','prev','next','slide','ax','hint'])el(id).hidden=full
  document.querySelectorAll('.line').forEach(l=>l.hidden=full)
- const main=document.querySelector('main');main.classList.toggle('all',full);main.style.visibility='hidden'
- el('status').textContent='Загрузка изображений…'
- try{
- const set=await fetchViews('a'+r);if(ticket!==seq)return
+ const main=document.querySelector('main');main.classList.toggle('all',full) 
  frames=set;let rows=data[r]
  el('levels').replaceChildren(...rows.map((v,k)=>new Option(v[1],k)))
  el('slide').max=Math.max(rows.length-1,0)
  let n=rows.findIndex(v=>v[1].replace('–','-')===chosen)
  show(n>=0?n:rows.findIndex(v=>v[0]===[0,11,29,47][r]))
- main.style.visibility='visible';el('status').textContent=''
+ if(!extra)more().catch(()=>{})
  }catch{if(ticket===seq)el('status').textContent='Изображения не загрузились. Повторно выберите отдел.'}
 }
 nav.forEach((b,k)=>b.onclick=()=>load(k+1))

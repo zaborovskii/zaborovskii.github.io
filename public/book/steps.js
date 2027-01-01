@@ -1,12 +1,24 @@
 /* Open Spine Book. Display only. Credits and license in the chapter. */
 (()=>{
 const stages=['U','U J','U J Переход','L','L Z','Края_дуги Пластинка','Остистый_отросток Пластинки','Остистый_отросток Пластинки Суставы','I-track Удаление','Дуга C']
-async function fetchViews(key){
- const r=await fetch('/book/figures/'+key+'.dat')
- if(!r.ok)throw Error()
- return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+const cache=new Map()
+function getPack(key){
+ if(!cache.has(key))cache.set(key,fetch('/book/quick/'+key+'.dat').then(r=>{
+  if(!r.ok)throw Error()
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+ }).catch(e=>{cache.delete(key);throw e}))
+ return cache.get(key)
 }
-function svgURL(source){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)}
+function svgURL(source){return URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}))}
+async function fetchViews(key){
+ const [base,[local,parts]]=await Promise.all([getPack('base'),getPack(key)])
+ const tokens=base.concat(local),urls={}
+ function frame(name){
+  return urls[name]??=svgURL(parts[name].replace(/~(\d+)~/g,(_,n)=>tokens[n]))
+ }
+ frame.release=()=>Object.values(urls).forEach(url=>URL.revokeObjectURL(url))
+ return frame
+}
 const views=['Вид сзади','Аксиальный срез','Сагиттальный срез','Хирургический вид']
 const css=`
 :host{display:block;color:#47596b;font:15px/1.35 Arial,sans-serif;margin:26px 0 32px;--wine:#74345f}
@@ -36,15 +48,28 @@ function init(host){
  const picker=box.querySelector('select')
  picker.replaceChildren(...choices.map(v=>new Option(label(v),v)))
  picker.value=i===8?choices[0]:both?'47':'-47'
- let current=i===1?3:2,focus=0,ticket=0,obs
+ let release,active='',current=i===1?3:2,focus=0,ticket=0,obs
+ const status=document.createElement('small')
+ status.setAttribute('role','status')
+ box.querySelector('header').append(status)
+ status.hidden=true
  picker.onchange=()=>{obs.disconnect();load()}
  async function load(){
  const id=++ticket,key='d'+i+'_'+picker.value,caption=label(picker.value)
  const body=box.querySelector('div')
- body.className='waiting';body.setAttribute('role','status');body.textContent='Загрузка иллюстрации…'
+ if(active){
+  status.hidden=false;status.textContent='Загрузка · '+caption
+  body.inert=true
+ }
  let frames
- try{frames=await fetchViews(key)}catch{if(id===ticket){body.innerHTML='<button>Загрузить ещё раз</button>';body.querySelector('button').onclick=load}return}
+ try{frames=await fetchViews(key)}catch{if(id===ticket && active){picker.value=active;body.inert=false;status.textContent='Не удалось сменить уровень. Повторите выбор.'}
+ else if(id===ticket){body.innerHTML='<button>Загрузить ещё раз</button>';body.querySelector('button').onclick=load}return}
  if(id!==ticket)return
+ const urls=views.map((_,k)=>frames(key+'-'+current+'-'+k))
+ await Promise.all(urls.map(url=>{let img=new Image();img.src=url;return img.decode()}))
+ if(id!==ticket){frames.release();return}
+ if(release)release()
+ release=frames.release;active=picker.value;body.inert=false;status.hidden=true
  body.className=''
  const buttons=steps.map((s,j)=>'<button data-step="'+j+'">'+s+'</button>').join('')
  body.removeAttribute('role')
@@ -54,7 +79,7 @@ function init(host){
  if(j===steps.length-1&&current<j-1)return
  current=j
  body.querySelectorAll('[data-step]').forEach(b=>{let k=Number(b.dataset.step);b.disabled=k===steps.length-1&&j<k-1;b.setAttribute('aria-pressed',j===k)})
- images.forEach((v,k)=>{v.src=svgURL(frames[key+'-'+j+'-'+k]);v.alt=views[k]+', '+caption+', '+steps[j]})
+ images.forEach((v,k)=>{v.src=frames(key+'-'+j+'-'+k);v.alt=views[k]+', '+caption+', '+steps[j]})
  if(modal.open)enlarge()
  }
  function enlarge(){
@@ -67,8 +92,8 @@ function init(host){
  else modal.close()}
  show(current)
  }
- obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){obs.disconnect();load()}},{rootMargin:'500px'})
- obs.observe(host)
+ obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){obs.disconnect();load()}},{rootMargin:'1200px'})
+ if(i===0)load();else obs.observe(host)
 }
 document.querySelectorAll('[id^="osb-fig-"]').forEach(init)
 })()

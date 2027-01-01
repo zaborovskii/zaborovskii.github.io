@@ -173,7 +173,10 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 .chapter :is(td,th){padding:9px 5px}
 }
 </style>
-{path==='book/lumbar-decompression'&&<script is:inline defer src="/book/steps.js"></script>}
+{path==='book/lumbar-decompression'&&<script is:inline defer src="/book/steps.js?v=quick1"></script>}
+ {path==='book/lumbar-decompression'&&<link rel="preload" href="/book/quick/base.dat" as="fetch" crossorigin="anonymous"/>}
+ {path==='book/lumbar-decompression'&&<link rel="preload" href="/book/quick/d0_-47.dat" as="fetch" crossorigin="anonymous"/>}
+ {path==='book/anatomy'&&<link rel="preload" href="/book/quick/a3.dat" as="fetch" crossorigin="anonymous"/>}
 </head>
 <body class:list={{book:isBook,edition:isBook&&!item,chapter:!!topic}}>
 <main>{!path?(<div class="personal"><nav><a href="/authors/admin/">О враче</a><a href="/post/">Заметки</a><a href="/patients/">Пациентам</a><a href="/book/">Open <i>Spine</i> Book</a></nav>
@@ -202,8 +205,8 @@ body.edition{background:#faf6ed;--rule:#d3c8b7}
 {item.date!=='0001-01-01'&&<small><time datetime={item.date}>{item.date}</time> {item.Content&&!item.legacy?'':' · Архив'}</small>}
 {item.headings?.length>2&&<details class="toc"><summary>Содержание главы</summary><ol>{item.headings.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></details>}
 {path==='book/anatomy'&&<div class="atlas-inline" id="atlas">
-<div class="atlas-head"><strong>Интерактивный атлас C0–S1</strong><a href="/book/atlas.html#full" target="_blank" rel="noopener">В отдельной вкладке</a></div>
-<iframe title="Анатомия позвоночника — интерактивные срезы" src="/book/atlas.html?inline=1&v=views2#lumbar"></iframe>
+<div class="atlas-head"><strong>Интерактивный атлас C0–S1</strong><a href="/book/atlas.html?v=quick1#full" target="_blank" rel="noopener">В отдельной вкладке</a></div>
+<iframe title="Анатомия позвоночника — интерактивные срезы" src="/book/atlas.html?inline=1&v=quick1#lumbar"></iframe>
 <details><summary>О рисунках и источниках</summary>
 <p>Рисунки 1–10 получены из модели OSB 1.0 RC1. На аксиальных срезах правая сторона пациента слева, передняя часть вверху. Уровни ориентировочные. Оболочки, нервные структуры и связки показаны схематично.</p>
 <p><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">BodyParts3D</a> © The Database Center for Life Science · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> — Gauthier Kervyn и соавторы, Kousaku Okubo. Адаптация моделей и срезы OSB · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></details>
